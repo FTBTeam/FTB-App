@@ -1,6 +1,8 @@
 <script lang="ts" setup>
 import { UiButton, Modal } from '@/components/ui';
 import appPlatform from '@platform';
+import { sendMessage } from '@/core/websockets/websocketsApi.ts';
+import {storageKeys} from '@/core/constants.ts';
 
 const emit = defineEmits<{
   (e: 'accepted'): void;
@@ -10,8 +12,8 @@ function showManageWindow(tab: 'purposes' | 'features' | 'vendors' = 'purposes')
   appPlatform.app.cpm.openWindow(tab);
 }
 
-function accept() {
-  appPlatform.app.cpm.setFirstLaunched();
+async function accept() {
+  await sendMessage("storage.put", { key: storageKeys.firstLaunch, value: "true" });
   emit('accepted');
 }
 </script>
@@ -35,7 +37,7 @@ function accept() {
       <template #footer>
         <div class="flex gap-4 justify-end">
           <UiButton @click="showManageWindow()">Manage</UiButton>
-          <UiButton type="success" @click="accept()">Next</UiButton>
+          <UiButton type="success" @click="accept()">Accept</UiButton>
         </div>
       </template>
     </Modal>

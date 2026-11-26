@@ -9,10 +9,6 @@ import OwAdViewWrapper from '@/components/layout/OwAdViewWrapper.vue';
 const logger = createLogger("AdAside.vue");
 const adsHook = useAds();
 
-const { hideAds = false } = defineProps<{
-  hideAds: boolean;
-}>()
-
 const ads = ref<Record<string, any>>({});
 const disableSmallerAd = ref(false);
 const highImpactAdLoaded = ref(false);
@@ -134,7 +130,7 @@ function highImpactAdStateChanged(state: 'loaded' | 'removed') {
 </script>
 
 <template>
-  <div class="ad-aside" :class="{ 'electron': isElectron }" v-if="adsHook.adsEnabled.value && !hideAds">
+  <div class="ad-aside" :class="{ 'electron': isElectron }" v-if="adsHook.adsEnabled.value">
     <div class="ad-container ads overwolf" v-if="!isElectron" key="adside-ad-type-ow">
       <div class="ad-holder small" v-if="!isSmallDisplay && !disableSmallerAd && !highImpactAdLoaded">
         <div

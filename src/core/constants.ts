@@ -27,3 +27,7 @@ export const supportedLoaders: {key: string, value: string}[] = [
 ] as const
 
 export const defaultInstanceCategory = "02c2cc8e-0b8d-45d0-ac1d-7e32b1c21cb0";
+
+export const storageKeys = {
+  firstLaunch: 'firstLaunched'
+}

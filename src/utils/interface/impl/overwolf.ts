@@ -254,10 +254,6 @@ const Overwolf: ElectronOverwolfInterface = {
   },
 
   app: {
-    async appSettings() {
-      // Don't use this on overwolf
-      throw new Error("Don't use app.appSettings() on Overwolf")
-    },
     async appData() {
       // Don't use this on overwolf
       throw new Error("Don't use app.appData() on Overwolf")
@@ -314,10 +310,6 @@ const Overwolf: ElectronOverwolfInterface = {
       async openWindow() {
         // IGNORED
       },
-      async isFirstLaunch() {
-        return false;
-      },
-      async setFirstLaunched() {},
     },
     async getProtocolUrl(): Promise<string | null> {
       return null;
