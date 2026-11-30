@@ -93,8 +93,8 @@ async function startFlow() {
         <div class="flex gap-2 items-center">
           <div v-for="n in 8" :key="n" class="w-2 h-2 bg-white rounded-full opacity-0 animate-pulse" :style="`animation-delay: ${100 * n}ms`"></div>
         </div>
-        <img v-if="provider === 'MICROSOFT'" width="26" src="../../../assets/images/branding/microsoft-squares.webp" />
-        <img v-if="provider === 'FTB'" width="40" src="../../../assets/images/ftb-logo.svg" />
+        <img draggable="false" v-if="provider === 'MICROSOFT'" width="26" src="../../../assets/images/branding/microsoft-squares.webp" />
+        <img draggable="false" v-if="provider === 'FTB'" width="40" src="../../../assets/images/ftb-logo.svg" />
       </div>
       <div class="flex-1">
         <p class="font-bold text-lg mb-2">Continue in your browser</p>

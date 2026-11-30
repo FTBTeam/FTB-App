@@ -7,6 +7,7 @@ import dev.ftb.app.AppPaths;
 import dev.ftb.app.util.JsonStore;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
+import org.jspecify.annotations.Nullable;
 
 import java.io.IOException;
 import java.lang.reflect.Type;
@@ -43,6 +44,7 @@ public class KVStorage {
         }
     }
 
+    @Nullable
     public String get(String key) {
         return this.store.get().get(key);
     }

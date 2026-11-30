@@ -129,7 +129,7 @@ async function searchPacks() {
           class="btn-icon bg-navbar ftb"
           :class="{ active: currentTab === 'ftb' }"
         >
-          <img src="@/assets/images/ftb-logo.svg" alt="" />
+          <img draggable="false" src="@/assets/images/ftb-logo.svg" alt="" />
         </div>
 
         <div
@@ -137,7 +137,7 @@ async function searchPacks() {
           class="btn-icon bg-navbar eww-orange"
           :class="{ active: currentTab === 'curseforge' }"
         >
-          <img src="@/assets/curse-logo.svg" alt="" />
+          <img draggable="false" src="@/assets/curse-logo.svg" alt="" />
         </div>
       </div>
       <Input

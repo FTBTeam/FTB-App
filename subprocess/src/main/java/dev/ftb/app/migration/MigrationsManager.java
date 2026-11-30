@@ -1,6 +1,7 @@
 package dev.ftb.app.migration;
 
 import com.google.gson.Gson;
+import dev.ftb.app.migration.migrations.MigrateFirstLaunchMarker;
 import dev.ftb.app.migration.migrations.MigrateInstanceFilesToMetaFolder;
 import dev.ftb.app.migration.migrations.MigrateJVMDefaultsToInstances;
 import dev.ftb.app.migration.migrations.MigrateRemoveLegacyInjectedMods;
@@ -25,7 +26,8 @@ public class MigrationsManager {
         new MigrateJVMDefaultsToInstances(),
         new MigrateInstanceFilesToMetaFolder(),
         new MigrateRemoveLegacyInjectedMods(),
-        new MoveCredentialsToVault()
+        new MoveCredentialsToVault(),
+        new MigrateFirstLaunchMarker()
     );
     
     private List<String> existingMigrations = new ArrayList<>();

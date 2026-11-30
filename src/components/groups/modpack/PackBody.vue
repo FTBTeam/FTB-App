@@ -244,7 +244,7 @@ const curseWebsite = computed(() => packInstance?.provider === "curseforge" && p
 <!--          FTB Worlds <span class="bg-yellow-400 rounded px-1 py-0-5 sm:px-2 sm:py-1 text-black text-opacity-75 font-bold ml-4 text-sm italic">New!</span>-->
 <!--        </div>-->
         <a class="cta whitespace-no-wrap cursor-pointer" @click.prevent="appPlatform.utils.openUrl(bisectPromo())">
-          <img class="" src="../../../assets/images/branding/bh-logo.svg" alt="" />
+          <img draggable="false" class="" src="../../../assets/images/branding/bh-logo.svg" alt="" />
           Order a server
         </a>
       </div>
@@ -282,7 +282,7 @@ const curseWebsite = computed(() => packInstance?.provider === "curseforge" && p
           
           <div class="links flex gap-2 items-center flex-col">
             <a v-if="curseWebsite" target="_blank" :href="curseWebsite" @click="safeLinkOpen" class="link">
-              <img src="../../../assets/curse-logo.svg" alt="CurseForge Logo" class="w-5 h-5 mr-2" />
+              <img draggable="false" src="../../../assets/curse-logo.svg" alt="CurseForge Logo" class="w-5 h-5 mr-2" />
               CurseForge
             </a>
             

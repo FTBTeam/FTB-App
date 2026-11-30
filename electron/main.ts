@@ -360,8 +360,8 @@ app.on("open-url", async (e, customSchemeData) => {
   handleProtocolUrl(customSchemeData, "open-url");
 });
 
-ipcMain.handle("startSubprocess", async (_, args) => {
-  return startSubprocess(appData, args)
+ipcMain.handle("startSubprocess", async () => {
+  return startSubprocess(appData)
 });
 
 ipcMain.handle("protocol/get-startup-url", () => {

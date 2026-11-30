@@ -110,7 +110,7 @@ const hovering = isDraggingOver.value;
         <b>Drop artwork here</b>
       </div>
     </div>
-    <img width="120" :src="getArtwork" alt="" />
+    <img draggable="false" width="120" :src="getArtwork" alt="" />
     <div class="actions flex flex-col items-start">
       <label>
         <input hidden="hidden" type="file" :accept="allowedFileTypes.join(',')"  @change="processFileList(($event.target as any)?.files)" />

@@ -5,13 +5,12 @@ import TitleBar from './components/layout/TitleBar.vue';
 import AdAside from './components/layout/AdAside.vue';
 import Sidebar from '@/components/layout/sidebar/Sidebar.vue';
 import { Loader } from '@/components/ui';
-import Onboarding from '@/components/modals/Onboarding.vue';
 import GlobalComponents from './components/layout/GlobalComponents.vue';
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 import { alertController } from '@/core/controllers/alertController.ts';
 import { useInstanceStore } from '@/store/instancesStore.ts';
 import appPlatform from '@platform';
-import { constants } from '@/core/constants.ts';
+import {constants, storageKeys} from '@/core/constants.ts';
 import { useAccountsStore } from '@/store/accountsStore.ts';
 import { useAppSettings } from '@/store/appSettingsStore.ts';
 import { useAppStore } from '@/store/appStore.ts';
@@ -20,6 +19,9 @@ import { retrying } from '@/utils/helpers/asyncHelpers.ts';
 import {AppNotification} from "@/types.ts";
 import {handleAction} from "@/core/protocol/protocolActions.ts";
 import {button, dialog, dialogsController} from "@/core/controllers/dialogsController.ts";
+import {sendMessage} from "@/core/websockets/websocketsApi.ts";
+import {useAds} from "@/composables/useAds.ts";
+import {useGlobalStore} from "@/store/globalStore.ts";
 
 const logger = createLogger("App.vue")
 
@@ -33,7 +35,11 @@ const instanceStore = useInstanceStore();
 const isMac = ref(false);
 const startingSubprocess = ref(false)
 const requiredDataLoading = ref(false)
-const showOnboarding = ref(false)
+const globalStore = useGlobalStore();
+
+// Keep the ads out of the way of onboarding
+const { adsHidden } = useAds();
+watch(() => globalStore.onboardingVisible, (show) => adsHidden.value = show);
 
 onMounted(() => {
   logger.info("App started on ", constants.platform)
@@ -151,12 +157,8 @@ function refreshHandler(data: any) {
 }
 
 async function checkForFirstRun() {
-  if (!appPlatform.isElectron) {
-    return;
-  }
-
-  if (await appPlatform.app.cpm.required() && await appPlatform.app.cpm.isFirstLaunch()) {
-    showOnboarding.value = true;
+  if (!(await sendMessage("storage.get", { key: storageKeys.firstLaunch })).response) {
+    globalStore.setOnboardingVisible(true);
   }
 }
 
@@ -223,12 +225,11 @@ const showSidebar = computed(() => !router.currentRoute.value.path.startsWith('/
             <router-view v-if="!requiredDataLoading" />
             <loader v-else />
           </div>
-          <ad-aside :hide-ads="showOnboarding" />
+          <ad-aside />
         </template>
       </main>
     </div>
 
-    <onboarding v-if="wsStore.ready && showOnboarding" @accepted="showOnboarding = false" />
     <GlobalComponents />
   </div>
 </template>

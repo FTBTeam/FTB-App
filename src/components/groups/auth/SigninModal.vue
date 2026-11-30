@@ -130,8 +130,8 @@ function close() {
   <Modal :open="open" title="" @closed="() => close()">
     <div class="mb-8">
       <div class="flex gap-4 items-center mb-4">
-        <img v-if="accountType === 'MICROSOFT'" width="26" src="../../../assets/images/branding/microsoft-squares.webp" />
-        <img v-if="accountType === 'FTB'" width="40" src="../../../assets/images/ftb-logo.svg" />
+        <img draggable="false" v-if="accountType === 'MICROSOFT'" width="26" src="../../../assets/images/branding/microsoft-squares.webp" />
+        <img draggable="false" v-if="accountType === 'FTB'" width="40" src="../../../assets/images/ftb-logo.svg" />
         <p class="text-3xl font-bold">{{accountType === 'MICROSOFT' ? "Sign in to play" : 'Login'}}</p>
       </div>
       <p class="text-white/80 max-w-3/4 leading-6">{{accountType === 'MICROSOFT' ? "Use your Microsoft account that owns Minecraft: Java Edition to play Minecraft" : "Connect your FTB Account to get access to specific perks and features. This will not log you into Minecraft"}}</p>

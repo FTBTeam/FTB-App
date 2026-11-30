@@ -41,7 +41,7 @@ const colorFromType = computed(() => colorFromElementColorType(type, disabled, w
 </script>
 
 <script lang="ts">
-export type ElementColorType = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info';
+export type ElementColorType = 'primary' | 'secondary' | 'success' | 'danger' | 'warning' | 'info' | 'ghost';
 export type ElementAriaDirection = "up" | "down" | "left" | "right" | "up-left" | "up-right" | "down-left" | "down-right";
 export type ElementStandardSizing = 'small' | 'normal' | 'large';
 
@@ -53,6 +53,7 @@ export function colorFromElementColorType(type: ElementColorType, disabled: bool
     case 'danger': return 'bg-red-600' + (!disabled && !working ? ' hover:bg-red-500' : '');
     case 'warning': return 'bg-orange-600' + (!disabled && !working ? ' hover:bg-orange-500' : '');
     case 'info': return 'bg-blue-600' + (!disabled && !working ? ' hover:bg-blue-500' : '');
+    case 'ghost': return 'bg-transparent text-white/80' + (!disabled && !working ? ' hover:bg-white/10 hover:text-white' : '');
   }
 }
 </script>
@@ -82,7 +83,7 @@ export function colorFromElementColorType(type: ElementColorType, disabled: bool
   display: inline-block;
   text-align: center;
   font-weight: 500;
-  transition: background-color .25s ease-in-out, opacity .25s ease-in-out;
+  transition: background-color .25s ease-in-out, color .25s ease-in-out, opacity .25s ease-in-out;
   cursor: pointer;
 
   &.disabled {
