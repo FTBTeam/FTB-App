@@ -5,7 +5,6 @@ import TitleBar from './components/layout/TitleBar.vue';
 import AdAside from './components/layout/AdAside.vue';
 import Sidebar from '@/components/layout/sidebar/Sidebar.vue';
 import { Loader } from '@/components/ui';
-import PrivacyNoticeModal from '@/components/modals/PrivacyNoticeModal.vue';
 import GlobalComponents from './components/layout/GlobalComponents.vue';
 import {computed, onMounted, onUnmounted, ref, watch} from 'vue';
 import { alertController } from '@/core/controllers/alertController.ts';
@@ -22,6 +21,7 @@ import {handleAction} from "@/core/protocol/protocolActions.ts";
 import {button, dialog, dialogsController} from "@/core/controllers/dialogsController.ts";
 import {sendMessage} from "@/core/websockets/websocketsApi.ts";
 import {useAds} from "@/composables/useAds.ts";
+import {useGlobalStore} from "@/store/globalStore.ts";
 
 const logger = createLogger("App.vue")
 
@@ -35,11 +35,11 @@ const instanceStore = useInstanceStore();
 const isMac = ref(false);
 const startingSubprocess = ref(false)
 const requiredDataLoading = ref(false)
-const showOnboarding = ref(false)
+const globalStore = useGlobalStore();
 
-// Keep the ads out of the way of the privacy notice
+// Keep the ads out of the way of onboarding
 const { adsHidden } = useAds();
-watch(showOnboarding, (show) => adsHidden.value = show);
+watch(() => globalStore.onboardingVisible, (show) => adsHidden.value = show);
 
 onMounted(() => {
   logger.info("App started on ", constants.platform)
@@ -157,12 +157,8 @@ function refreshHandler(data: any) {
 }
 
 async function checkForFirstRun() {
-  if (!appPlatform.isElectron) {
-    return;
-  }
-
-  if (await appPlatform.app.cpm.required() && !(await sendMessage("storage.get", { key: storageKeys.firstLaunch })).response) {
-    showOnboarding.value = true;
+  if (!(await sendMessage("storage.get", { key: storageKeys.firstLaunch })).response) {
+    globalStore.setOnboardingVisible(true);
   }
 }
 
@@ -234,7 +230,6 @@ const showSidebar = computed(() => !router.currentRoute.value.path.startsWith('/
       </main>
     </div>
 
-    <PrivacyNoticeModal v-if="wsStore.ready && showOnboarding" @accepted="showOnboarding = false" />
     <GlobalComponents />
   </div>
 </template>

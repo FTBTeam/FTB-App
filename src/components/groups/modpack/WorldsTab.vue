@@ -55,7 +55,7 @@ const {
 <template>
   <div class="worldsTab max-w-4xl mx-auto">
     <div class="flex items-center flex-col mb-6">
-      <img class="mb-2" src="../../../assets/images/branding/ftb-worlds-logo.png" alt="FTB Worlds Logo" width="300"/>
+      <img draggable="false" class="mb-2" src="../../../assets/images/branding/ftb-worlds-logo.png" alt="FTB Worlds Logo" width="300"/>
       <div class="mb-4">
         <h1 class="text-xl font-bold sm:max-w-lg text-center mb-4">Start your own, private, server with FTB Worlds and enjoy
           '{{ apiPack.name }}' with friends</h1>

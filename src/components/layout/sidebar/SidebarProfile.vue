@@ -188,6 +188,7 @@ function closeMenu() {
               class="rounded-xs"
               width="35"
               height="35"
+              draggable="false"
             />
         </Popover>
       </div>

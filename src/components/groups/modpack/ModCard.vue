@@ -25,7 +25,7 @@ const curseLink = computed(() => mod.links.find((e) => e.type === 'curseforge'))
   <div class="mod-card-wrapper">
     <div class="mod-card">
       <div class="art">
-        <img :src="art" alt="Mod artwork" />
+        <img draggable="false" :src="art" alt="Mod artwork" />
       </div>
 
       <div class="main">
@@ -51,7 +51,7 @@ const curseLink = computed(() => mod.links.find((e) => e.type === 'curseforge'))
           </div>
           
           <div class="curse-btn" v-if="curseLink?.link" @click="() => appPlatform.utils.openUrl(curseLink?.link ?? '')">
-            <img src="../../../assets/curse-logo.svg" alt="" />
+            <img draggable="false" src="../../../assets/curse-logo.svg" alt="" />
           </div>
         </div>
       </div>  

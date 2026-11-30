@@ -273,7 +273,7 @@ function resetPageState(firstTime = false) {
 <template>
   <div class="pack-loading">
     <header class="flex">
-      <img v-if="instance" :src="artworkFileOrElse(instance)" class="art rounded-2xl shadow mr-8" width="135" alt="" />
+      <img draggable="false" v-if="instance" :src="artworkFileOrElse(instance)" class="art rounded-2xl shadow mr-8" width="135" alt="" />
 
       <div class="body flex-1">
         <h3 class="text-xl font-bold mb-2">

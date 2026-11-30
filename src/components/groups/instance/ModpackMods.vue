@@ -286,7 +286,7 @@ const installedMods = computed<[number, number][]>(() => {
       <p class="text-center italic opacity-80" v-if="!packMods.length">{{ instance.name }} does not have any mods installed</p>
       <recycle-scroller v-else class="complex-mod mod" :items="packMods" :item-size="54" key-field="index" v-slot="{ item }">
         <div class="p-2 flex gap-6 items-center mb-4 hover:bg-[#202020] rounded-lg">
-          <img v-if="item.curse && item.curse.icon" :src="item.curse.icon" class="rounded" width="40" alt="">
+          <img draggable="false" v-if="item.curse && item.curse.icon" :src="item.curse.icon" class="rounded" width="40" alt="">
           <div class="placeholder bg-black rounded mt-2" style="width: 40px; height: 40px" v-else-if="item.fileName !== ''"></div>
           
           <div class="main flex-1 transition-opacity duration-200" :class="{'opacity-50': !item.enabled}">

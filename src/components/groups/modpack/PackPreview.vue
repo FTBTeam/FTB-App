@@ -9,18 +9,22 @@ import { computed, onMounted, ref } from 'vue';
 import { useFetchingPack } from '@/components/groups/modpack/useFetchingPack.ts';
 import { useInstallStore } from '@/store/installStore.ts';
 import {PackProvider} from '@/core/types/appTypes.ts';
-import { faDownload } from '@fortawesome/free-solid-svg-icons';
+import { faCheck, faDownload, faPlus } from '@fortawesome/free-solid-svg-icons';
 import {useGlobalStore} from "@/store/globalStore.ts";
 
 const {
   packId,
   partialPack,
-  provider = "ftb"
+  provider = "ftb",
+  selectable = false
 } = defineProps<{
   packId?: number;
   partialPack?: SearchResultPack;
   provider?: PackProvider;
+  selectable?: boolean;
 }>()
+
+const selected = defineModel<boolean>('selected', {default: false});
 
 const showInstall = ref(false);
 const { apiModpack, fetchModpack } = useFetchingPack();
@@ -83,10 +87,10 @@ const isInstalling = computed(() => {
 
 <template>
   <div class="pack-preview-container">
-    <div class="pack-preview" v-if="packData" @click="() => globalStore.openModpackPreview(packData?.id ?? 0, sourceProviderToProvider(packData?.platform ?? 'ftb'))">
+    <div class="pack-preview" :class="{'is-selected': selectable && selected}" v-if="packData" @click="() => globalStore.openModpackPreview(packData?.id ?? 0, sourceProviderToProvider(packData?.platform ?? 'ftb'), {hideInstall: selectable})">
       <div class="splash-art" v-if="artwork" :style="{ backgroundImage: `url(${artwork})` }" />
       <div class="logo">
-        <img :src="logo" :alt="`Pack art for ${packData.name}`" />
+        <img draggable="false" :src="logo" :alt="`Pack art for ${packData.name}`" />
       </div>
       <div class="pack-main">
         <div class="name">{{ packData.name }} <span v-if="packData.authors.length">by</span> {{ provider === "ftb" && packTags.findIndex(e => e.name.toLowerCase() === "ftb") !== -1 ? "FTB Team" : packData.authors.map((e) => e.name).join(', ') }}</div>
@@ -97,8 +101,12 @@ const isInstalling = computed(() => {
           <div class="tag" v-for="(tag, index) in packTags" :key="index">{{ tag.name }}</div>
         </div>
       </div>
-      <div class="actions flex gap-2">        
-        <div class="install-btn" @click.stop="install" aria-label="Install modpack" data-balloon-pos="up-right">
+      <div class="actions flex gap-2">
+        <div v-if="selectable" class="select-btn" :class="{'is-selected': selected}" role="checkbox" :aria-checked="selected" @click.stop="selected = !selected">
+          <FontAwesomeIcon :icon="selected ? faCheck : faPlus" />
+          {{ selected ? 'Selected' : 'Select' }}
+        </div>
+        <div v-else class="install-btn" @click.stop="install" aria-label="Install modpack" data-balloon-pos="up-right">
           <FontAwesomeIcon :icon="faDownload" />
         </div>
       </div>
@@ -113,7 +121,7 @@ const isInstalling = computed(() => {
         </div>
       </div>
     </div>
-    <ModpackInstallModal v-if="packData?.id" :open="showInstall" @close="showInstall = false" :pack-id="packData?.id" :provider="provider" />
+    <ModpackInstallModal v-if="packData?.id && !selectable" :open="showInstall" @close="showInstall = false" :pack-id="packData?.id" :provider="provider" />
   </div>
 </template>
 
@@ -239,6 +247,38 @@ const isInstalling = computed(() => {
 
     &:hover {
       background-color: #39d05f;
+    }
+  }
+
+  &.is-selected {
+    outline: 2px solid var(--color-blue-400);
+  }
+
+  .select-btn {
+    display: flex;
+    align-items: center;
+    gap: .5rem;
+    padding: 0.5rem 1rem;
+    font-weight: bold;
+    white-space: nowrap;
+    background-color: rgba(black, 0.4);
+    border: 1px solid rgba(white, 0.2);
+    border-radius: var(--border-radius);
+    box-shadow: 0 4px 15px rgba(black, 0.2);
+    transition: background-color 0.25s ease-in-out, border-color 0.25s ease-in-out;
+
+    &:hover {
+      background-color: rgba(black, 0.6);
+      border-color: rgba(white, 0.4);
+    }
+
+    &.is-selected {
+      background-color: var(--color-blue-500);
+      border-color: var(--color-blue-400);
+
+      &:hover {
+        background-color: var(--color-blue-400);
+      }
     }
   }
 

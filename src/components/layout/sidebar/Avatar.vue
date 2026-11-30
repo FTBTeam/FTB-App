@@ -28,7 +28,7 @@ const sizeProp = computed(() => {
 
 <template>
   <div class="flex items-center justify-center overflow-hidden bg-gray-600" :class="{'rounded-full': circle, 'rounded-lg': !circle, [sizeProp]: true}">
-    <img v-if="url" :src="url" :alt="alt" >
+    <img draggable="false" v-if="url" :src="url" :alt="alt" >
     <FontAwesomeIcon :icon="faUser" v-else />
   </div>
 </template>

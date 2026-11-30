@@ -83,7 +83,7 @@
   <transition name="transition-fade" :duration="200">
     <div v-if="globalStore.imagePreview" class="fixed top-0 left-0 inset-0 bg-black/80 backdrop-blur z-[1000] p-16 pt-20 flex items-center justify-center h-full max-h-full" @click="globalStore.closeImagePreview()">
       <div class="relative mx-auto" @click.stop :style="{maxWidth: `${computedAspectRatio?.value === 1 && computedAspectRatio?.by === 1 ? '80vh' : 'auto'}`}">
-        <img v-if="!loading" :src="globalStore.imagePreview.url" class="rounded-lg shadow-2xl" />
+        <img draggable="false" v-if="!loading" :src="globalStore.imagePreview.url" class="rounded-lg shadow-2xl" />
         <Loader v-else />
         
         <div class="absolute bottom-2 left-2 max-w-full">

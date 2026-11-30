@@ -8,12 +8,16 @@ import {useAccountsStore} from '@/store/accountsStore.ts';
 import ModpackPreview from "@/components/groups/global/modpackPreview/ModpackPreview.vue";
 import ImagePreview from "@/components/groups/global/imagePreview/ImagePreview.vue";
 import SigninModal from "@/components/groups/auth/SigninModal.vue";
+import Onboarding from "@/components/groups/onboarding/Onboarding.vue";
+import {useGlobalStore} from "@/store/globalStore.ts";
 
 const accountStore = useAccountsStore();
+const globalStore = useGlobalStore();
 </script>
 
 <template>
   <div class="global-components">
+    <Onboarding v-if="globalStore.onboardingVisible" />
     <ModpackPreview/>
     <content-menu-global/>
     <ImagePreview/>

@@ -142,17 +142,17 @@ function _versionName() {
       </div>
       <div class="artwork-container aspect-square">
         <div class="flex h-full items-center justify-center rounded-lg bg-black/20">
-          <img class="object-contain rounded-lg" :src="packLogo" alt="Modpack Artwork">
+          <img draggable="false" class="object-contain rounded-lg" :src="packLogo" alt="Modpack Artwork">
         </div>
         <div class="notifiers">
           <div class="notifier modloader" aria-label="Minecraft Forge" data-balloon-pos="down-left" v-if="modloader.toLowerCase() === 'forge'">
-            <img :width="30" src="../../../assets/images/forge.svg" alt="" />
+            <img draggable="false" :width="30" src="../../../assets/images/forge.svg" alt="" />
           </div>
           <div class="notifier modloader" aria-label="Fabric" data-balloon-pos="down-left" v-if="modloader.toLowerCase() === 'fabric'">
-            <img :width="30" src="../../../assets/images/fabric.webp" alt="" />
+            <img draggable="false" :width="30" src="../../../assets/images/fabric.webp" alt="" />
           </div>
           <div class="notifier modloader" aria-label="NeoForge" data-balloon-pos="down-left" v-if="modloader.toLowerCase() === 'neoforge'">
-            <img :width="30" src="../../../assets/images/neoforge.png" alt="" />
+            <img draggable="false" :width="30" src="../../../assets/images/neoforge.png" alt="" />
           </div>
         </div>
         

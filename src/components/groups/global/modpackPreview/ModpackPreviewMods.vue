@@ -155,7 +155,7 @@ const orderOptions: BasicUiSelectOption[] = [
     <div class="grid grid-cols-4 gap-6" v-if="viewMode === 'grid'">
       <div v-for="(mod, index) in finalMods" :key="index">
         <div class="bg-black/20 cursor-pointer aspect-square flex items-center justify-center rounded-lg relative">
-          <img @click="iconClicked(mod)" class="rounded-lg cursor-pointer" v-if="mod.icon" :src="mod.icon" />
+          <img draggable="false" @click="iconClicked(mod)" class="rounded-lg cursor-pointer" v-if="mod.icon" :src="mod.icon" />
 
           <div v-if="mod.curseAuthors" class="absolute bottom-2 left-2 flex gap-1 flex-wrap items-start">
             <a @click.stop class="bg-black/70 backdrop-blur rounded px-1 text-sm text-white/80" target="_blank" :href="author.url" v-for="(author, index) in mod.curseAuthors.slice(0, 2)" :key="index">
@@ -178,7 +178,7 @@ const orderOptions: BasicUiSelectOption[] = [
       <div class="flex flex-col gap-3">
         <div class="flex gap-6" v-for="(mod, index) in finalMods" :key="index">
           <div class="w-8">
-            <img @click="iconClicked(mod)" :src="mod.icon" v-if="mod.icon" alt="Mod Icon" class="w-8 h-8 rounded-lg" />
+            <img draggable="false" @click="iconClicked(mod)" :src="mod.icon" v-if="mod.icon" alt="Mod Icon" class="w-8 h-8 rounded-lg" />
           </div>
           <div class="w-2/4" v-if="mod.name">
             <a :href="`https://www.curseforge.com/minecraft/mc-mods/${mod.curseSlug}`" target="_blank">{{mod.name}}</a>
@@ -200,7 +200,7 @@ const orderOptions: BasicUiSelectOption[] = [
     <div class="flex flex-col gap-6" v-if="viewMode === 'list'">
       <div v-for="(mod, index) in finalMods" :key="index" class="flex items-center gap-6">
         <template v-if="mod.curseProject">
-          <img @click="iconClicked(mod)" :src="mod.icon" alt="Mod Icon" class="cursor-pointer w-16 h-16 rounded-lg" />
+          <img draggable="false" @click="iconClicked(mod)" :src="mod.icon" alt="Mod Icon" class="cursor-pointer w-16 h-16 rounded-lg" />
           <div>
             <a class="hover:underline" :href="`https://www.curseforge.com/minecraft/mc-mods/${mod.curseSlug}`" target="_blank">
               <h2 class="text-lg font-semibold">{{ mod.name }}</h2>

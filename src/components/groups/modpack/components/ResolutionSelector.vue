@@ -29,6 +29,10 @@ onMounted(() => {
   platform.utils.getScreenSize().then(dim => screenDimension.value = dim);
 })
 
+const { hideTitle = false } = defineProps<{
+  hideTitle?: boolean;
+}>();
+
 const emit = defineEmits<{
   (e: 'update', value: ResolutionValue): void;
 }>();
@@ -83,7 +87,7 @@ const resolutionId = computed(() => {
 
 <template>
   <div>
-    <h2 class="text-lg mb-4 font-bold">
+    <h2 v-if="!hideTitle" class="text-lg mb-4 font-bold">
       <FontAwesomeIcon :icon="faTv" class="mr-2" />
       Resolution / Display Settings
     </h2>

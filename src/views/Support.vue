@@ -131,7 +131,7 @@ onMounted(async () => {
           >
             <div class="icon">
               <FontAwesomeIcon v-if="topicItem.icon" fixedWidth :icon="topicItem.icon" />
-              <img v-if="topicItem.customIcon" :src="topicItem.customIcon" alt="Icon" />
+              <img draggable="false" v-if="topicItem.customIcon" :src="topicItem.customIcon" alt="Icon" />
             </div>
             <div class="body">
               <h2>{{ topicItem.name }}</h2>

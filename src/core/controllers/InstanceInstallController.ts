@@ -99,8 +99,8 @@ export class InstanceInstallController {
         .catch(e => this.logger.error(e));
     }, 5000); // 5 seconds
   }
-
-  public async requestInstall(request: Omit<InstallRequest, 'uuid'>) {
+  
+  public async requestInstall(request: Omit<InstallRequest, 'uuid'>, notify = true) {
     this.logger.debug('Install requested', request);
 
     this.queue.push({
@@ -110,7 +110,9 @@ export class InstanceInstallController {
 
     // Trigger a check queue
     await this.checkQueue();
-    alertController.info(`${request.name} queued for installation`);
+    if (notify) {
+      alertController.info(`${request.name} queued for installation`);
+    }
   }
 
   public async requestUpdate(instance: SugaredInstanceJson | InstanceJson, version: Versions | string | number, provider: PackProvider = 'ftb') {
@@ -274,6 +276,14 @@ export class InstanceInstallController {
     let continuePast = false;
     const instanceStore = useInstanceStore();
 
+    // The request is already off the queue, so show it as the current install while the backend prepares it
+    this.updateInstallStatus({
+      request,
+      progress: '0',
+      stage: 'Preparing',
+      forInstanceUuid: ''
+    });
+
     // Make the installation request!
     this.logger.debug('Attempting to install instance');
     try {
@@ -282,6 +292,7 @@ export class InstanceInstallController {
       if (installResponse.status === 'error' || installResponse.status === 'prepare_error') {
         this.logger.debug('Failed to send install request', installResponse);
         alertController.error(`Failed to start installation due to ${installResponse.message ?? 'an unknown error'}`);
+        this.updateInstallStatus(null);
         this.installLock = false;
         return;
       }
@@ -298,6 +309,7 @@ export class InstanceInstallController {
     }
 
     if (!continuePast) {
+      this.updateInstallStatus(null);
       this.installLock = false;
       this.logger.debug('Unlocking install lock due to error');
       return;
