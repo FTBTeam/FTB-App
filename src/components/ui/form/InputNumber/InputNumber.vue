@@ -12,7 +12,8 @@ const {
   placeholder = '',
   label,
   disabled = false,
-  inputClass = ''
+  inputClass = '',
+  hideButtons = false
 } = defineProps<{
   label?: string;
   min?: number;
@@ -22,6 +23,7 @@ const {
   icon?: IconDefinition;
   fill?: boolean;
   inputClass?: string;
+  hideButtons?: boolean;
 }>();
 
 const value = defineModel<number>({
@@ -51,14 +53,14 @@ function increment(e: MouseEvent, decrement: boolean) {
 <template>
   <AbstractInput v-slot="{ blur, focus, class: clazz }" :label="label" :disabled="disabled" :fill="fill" :icon="icon">
     <div class="flex">
-      <button class="border border-white/30 transition-colors duration-300 border-r-transparent rounded-l-lg p-2 hover:bg-white/10" :class="{ 'opacity-50': disabled, 'hover:border-white/60 cursor-pointer': !disabled }" @click="(e) => !disabled && increment(e, true)">
+      <button v-if="!hideButtons" class="border border-white/30 transition-colors duration-300 border-r-transparent rounded-l-lg p-2 hover:bg-white/10" :class="{ 'opacity-50': disabled, 'hover:border-white/60 cursor-pointer': !disabled }" @click="(e) => !disabled && increment(e, true)">
         <FontAwesomeIcon :icon="faMinus" />
       </button>
       <input type="number" @blur="() => {
         emit('blur');
         blur();
-      }" @focus="focus" v-model="value" :min :max :disabled :placeholder :class="clazz + ' appearance-none !rounded-none ' + inputClass" />
-      <button class="border border-white/30 transition-colors duration-300 border-l-transparent rounded-r-lg p-2 hover:bg-white/10" :class="{ 'opacity-50': disabled, 'hover:border-white/60 cursor-pointer': !disabled }" @click="(e) => !disabled && increment(e, false)">
+      }" @focus="focus" v-model="value" :min :max :disabled :placeholder :class="clazz + ' appearance-none ' + (hideButtons ? '' : '!rounded-none ') + inputClass" />
+      <button v-if="!hideButtons" class="border border-white/30 transition-colors duration-300 border-l-transparent rounded-r-lg p-2 hover:bg-white/10" :class="{ 'opacity-50': disabled, 'hover:border-white/60 cursor-pointer': !disabled }" @click="(e) => !disabled && increment(e, false)">
         <FontAwesomeIcon :icon="faPlus" />
       </button>
     </div>

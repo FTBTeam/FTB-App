@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import {computed, onMounted, ref, watch} from "vue";
+import {computed, onMounted, ref} from "vue";
 import {useInstanceStore} from "@/store/instancesStore.ts";
 import {useAppSettings} from "@/store/appSettingsStore.ts";
 import {useAppStore} from "@/store/appStore.ts";
@@ -30,17 +30,11 @@ function toggleEditing(row: 'memory' | 'window') {
   editing.value = editing.value === row ? null : row;
 }
 
-// TODO: Fix this being needed due to: RamSlider only emits its update once its v-model has changed, and ResolutionSelector
-//       mutates the object it's given, so neither can be handed the store's settings directly.
-const memory = ref(0);
-watch(() => settings.value?.instanceDefaults.memory, (value) => memory.value = value ?? 0, {immediate: true});
-
 // TODO: Some of this is duplicating work from the main settings pain.
-const resolution = ref<ResolutionValue>({width: 0, height: 0, fullScreen: false});
-watch(() => settings.value?.instanceDefaults, (defaults) => {
-  if (!defaults) return;
-  resolution.value = {width: defaults.width, height: defaults.height, fullScreen: defaults.fullscreen};
-}, {immediate: true});
+const resolution = computed<ResolutionValue>(() => {
+  const defaults = settings.value?.instanceDefaults;
+  return {width: defaults?.width ?? 0, height: defaults?.height ?? 0, fullScreen: defaults?.fullscreen ?? false};
+});
 
 const updateChannel = computed({
   get: () => settings.value?.instanceDefaults.updateChannel ?? 'release',
@@ -175,7 +169,7 @@ async function changeLocation() {
           <RamSlider
             v-if="editing === 'memory'"
             class="w-full mt-2"
-            v-model="memory"
+            :model-value="settings.instanceDefaults.memory"
             @update="(value: number) => saveInstanceDefaults({memory: value})"
           />
         </div>
@@ -195,7 +189,7 @@ async function changeLocation() {
             v-if="editing === 'window'"
             class="w-full mt-2"
             hide-title
-            v-model="resolution"
+            :model-value="resolution"
             @update="saveResolution"
           />
         </div>

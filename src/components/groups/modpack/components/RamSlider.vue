@@ -3,6 +3,7 @@ import {megabyteSize, prettyByteFormat} from '@/utils';
 import {computed, onMounted, ref, watch} from 'vue';
 import { InputNumber, UiToggle } from '@/components/ui';
 import { useAppSettings } from '@/store/appSettingsStore.ts';
+import { useDebouncedCommit } from '@/composables/useDebouncedCommit.ts';
 
 const appSettingsStore = useAppSettings();
 
@@ -30,6 +31,8 @@ const emit = defineEmits<{
   (e: 'update', value: number): void
 }>();
 
+// Only keeps the slider in step with the model. Saving goes through commit() so it only happens on user changes,
+// not whenever the parent hands us a new value.
 watch(value, (newValue) => {
   if (!newValue) {
     return;
@@ -38,13 +41,34 @@ watch(value, (newValue) => {
   if (sliderValue.value !== newValue) {
     sliderValue.value = newValue;
   }
-  
-  emit('update', newValue);
 });
+
+// Typing or clicking +/- changes the value on every step, so the number input waits for the user to stop before saving
+const { commit, commitLater, flush: flushCommit } = useDebouncedCommit(() => {
+  if (value.value) {
+    emit('update', value.value);
+  }
+});
+
+function releaseSlider() {
+  hidden.value = true;
+  if (sliderValue.value === value.value) {
+    return;
+  }
+
+  value.value = sliderValue.value;
+  commit();
+}
+
+function setFromInput(newValue: number) {
+  value.value = newValue;
+  commitLater();
+}
 
 function resetMax() {
   if ((value?.value ?? 0) > maxRam.value) {
     value.value = maxRam.value;
+    commit();
   }
 }
 
@@ -77,16 +101,10 @@ const valueAsPercentage = computed(() => {
        <input
          type="range"
          class="w-full"
-         v-model="sliderValue"
+         v-model.number="sliderValue"
          @focus="hidden = false"
-         @blur="() => {
-           hidden = true;
-           value = sliderValue;
-         }"
-         @mouseup="() => {
-           hidden = true;
-           value = sliderValue;
-         }"
+         @blur="releaseSlider"
+         @mouseup="releaseSlider"
          @mousedown="hidden = false"
          :min="min"
          :max="maxRam"
@@ -101,7 +119,7 @@ const valueAsPercentage = computed(() => {
      </div>
      
      <div class="value-input gap-2 flex items-center">
-       <InputNumber v-model="value" :min="min" :max="appSettingsStore.systemHardware?.totalMemory ?? 0" />
+       <InputNumber :model-value="value" @update:model-value="setFromInput" @blur="flushCommit" :min="min" :max="appSettingsStore.systemHardware?.totalMemory ?? 0" />
      </div>
    </div>
    
