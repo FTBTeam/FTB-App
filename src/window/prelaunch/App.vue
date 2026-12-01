@@ -1,6 +1,6 @@
 <script lang="ts" setup>
 import { nextTick, onMounted, onUnmounted, ref } from 'vue';
-import { ProgressInfo } from '@/prelaunch/app';
+import { ProgressInfo } from '@/window/prelaunch/app';
 import log from 'electron-log/renderer'
 
 /**
