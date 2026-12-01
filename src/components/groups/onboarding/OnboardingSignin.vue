@@ -52,7 +52,6 @@ const sortedProfiles = computed(() => {
             <div class="select-text text-lg font-bold">{{ profile.username }}</div>
             <div class="select-text font-mono text-white/80">{{ profile.uuid }}</div>
           </div>
-          <FontAwesomeIcon size="lg" class="text-blue-300" v-if="profile.uuid === accountStore.mcActiveProfile?.uuid" :icon="faCheck" />
         </div>
       </div>
     </div>
