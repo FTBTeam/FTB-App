@@ -4,7 +4,7 @@ import {useAccountsStore} from "@/store/accountsStore.ts";
 import Avatar from "@/components/layout/sidebar/Avatar.vue";
 import {getMinecraftHead} from "@/utils/helpers/mcsHelpers.ts";
 import {computed} from "vue";
-import {faCheck, faCheckCircle} from "@fortawesome/free-solid-svg-icons";
+import {faCheckCircle} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 
 const accountStore = useAccountsStore();
@@ -52,7 +52,6 @@ const sortedProfiles = computed(() => {
             <div class="select-text text-lg font-bold">{{ profile.username }}</div>
             <div class="select-text font-mono text-white/80">{{ profile.uuid }}</div>
           </div>
-          <FontAwesomeIcon size="lg" class="text-blue-300" v-if="profile.uuid === accountStore.mcActiveProfile?.uuid" :icon="faCheck" />
         </div>
       </div>
     </div>
