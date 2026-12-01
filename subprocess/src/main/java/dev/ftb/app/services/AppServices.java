@@ -61,6 +61,7 @@ public class AppServices implements Services {
         
         this.rcpApi = new RcpApi(this);
         this.accounts.ftb().onSignedOut(() -> this.rcpApi.sendMessage(new AccountsChangedEvent()));
+        this.accounts.ftb().onPremiumChanged(() -> this.rcpApi.sendMessage(new AccountsChangedEvent()));
         this.accounts.minecraft().onSignedOut(() -> this.rcpApi.sendMessage(new AccountsChangedEvent()));
         this.instances = new Instances(this.paths, this.settings, this.rcpApi, this.accounts.minecraft(), this.threads, this.cache, this.appHttp, this.jdkInstallationManager);
     }
