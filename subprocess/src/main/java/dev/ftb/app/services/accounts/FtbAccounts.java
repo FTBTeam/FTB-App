@@ -20,6 +20,7 @@ public class FtbAccounts extends MultiAccountStore<FtbAccount, String, FtbAccoun
     private static final long EXPIRY_MARGIN_SECONDS = 60;
 
     private final FtbTokenExchange tokenExchange;
+    private volatile Runnable premiumChangedListener = () -> {};
 
 
     public FtbAccounts(Path storageDir, Vault vault, AppHttp http) {
@@ -35,6 +36,11 @@ public class FtbAccounts extends MultiAccountStore<FtbAccount, String, FtbAccoun
             FtbAccount::getId
         );
         this.tokenExchange = new FtbTokenExchange(http);
+    }
+
+    /// Runs when a refresh finds the account's premium status has changed, so the frontend can be told
+    public void onPremiumChanged(Runnable listener) {
+        this.premiumChangedListener = listener;
     }
 
     public FtbTokenExchange tokenExchange() {
@@ -158,11 +164,16 @@ public class FtbAccounts extends MultiAccountStore<FtbAccount, String, FtbAccoun
 
                 long refreshedAt = this.now();
                 FtbTokenClaims claims = FtbTokenClaims.read(token.accessToken());
-                this.update(id, a -> a.refreshed(
+                boolean updated = this.update(id, a -> a.refreshed(
                     claims,
                     refreshedAt + token.expiresIn(),
                     token.refreshExpiresIn() <= 0 ? 0 : refreshedAt + token.refreshExpiresIn()
                 ));
+
+                // The frontend holds its own copy of the account and decides on ads from it
+                if (updated && claims != null && claims.id().equals(id) && claims.premium() != account.isPremium()) {
+                    this.premiumChangedListener.run();
+                }
                 yield token.accessToken();
             }
             case TokenExchange.RefreshResult.Rejected<FtbFinalToken>(var detail) -> {
