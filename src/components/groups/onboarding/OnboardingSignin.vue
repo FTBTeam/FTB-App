@@ -4,7 +4,7 @@ import {useAccountsStore} from "@/store/accountsStore.ts";
 import Avatar from "@/components/layout/sidebar/Avatar.vue";
 import {getMinecraftHead} from "@/utils/helpers/mcsHelpers.ts";
 import {computed} from "vue";
-import {faCheck, faCheckCircle} from "@fortawesome/free-solid-svg-icons";
+import {faCheckCircle} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 
 const accountStore = useAccountsStore();

@@ -18,6 +18,24 @@ import {useGlobalStore} from "@/store/globalStore.ts";
 import {createLogger} from "@/core/logger.ts";
 import {alertController} from "@/core/controllers/alertController.ts";
 
+const backgrounds = [
+  "arcanum-institute.webp",
+  "direwolf.webp",
+  "evo-2.webp",
+  "evo.webp",
+  "genesis.webp",
+  "legend-of-the-eyes.webp",
+  "ocean-block-2.webp",
+  "plexiglass.webp",
+  "skies-2-expert.webp",
+  "skies-2.webp",
+  "skies.webp",
+  "stoneblock-3.webp",
+  "stoneblock-4.webp"
+]
+
+const selectedBackground = backgrounds[Math.floor(Math.random() * backgrounds.length)]
+
 const logger = createLogger("Onboarding.vue");
 const globalStore = useGlobalStore();
 
@@ -158,7 +176,7 @@ async function close() {
 </script>
 
 <template>
-  <div class="fixed left-0 w-full z-50 bg-dark-bg-gray onboarding grid grid-rows-1">
+  <div class="fixed left-0 w-full z-50 bg-dark-bg-gray onboarding grid grid-rows-1" :style="`background-image: url('https://cdn.feed-the-beast.com/app/assets/onboarding/${selectedBackground}')`">
     <div class="bg-dark-bg-gray/80 h-full transition-colors backdrop-blur-md">
       <div v-if="stage === 'welcome'" class="p-20 flex flex-col gap-12 justify-center h-full">
         <img draggable="false" src="/assets/images/branding/ftb-logo-full.svg" width="160" />
@@ -212,6 +230,6 @@ async function close() {
   top: var(--titlebar);
   height: calc(100vh - var(--titlebar));
 
-  background: url('https://cdn.feed-the-beast.com/blob/98/98b53e2120cbc2dca41d65b5aac42862671f1d8b76d8374cd2cdde32bc24bb6e.webp') center / cover no-repeat;
+  background: #1c1c1c center / cover no-repeat;
 }
 </style>
