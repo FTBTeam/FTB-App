@@ -6,7 +6,10 @@
   import appPlatform from "@platform";
   import {Loader, Popover} from "@/components/ui";
   import {ImagePreview} from "@/core/types/appTypes.ts";
+  import {useAds} from "@/composables/useAds.ts";
 
+  const ads = useAds();
+  
   const globalStore = useGlobalStore();
   const loading = ref(false);
   const computedAspectRatio = ref<{value: number, by: number} | null>(null)
@@ -81,7 +84,7 @@
 
 <template>
   <transition name="transition-fade" :duration="200">
-    <div v-if="globalStore.imagePreview" class="fixed top-0 left-0 inset-0 bg-black/80 backdrop-blur z-[1000] p-16 pt-20 flex items-center justify-center h-full max-h-full" @click="globalStore.closeImagePreview()">
+    <div v-if="globalStore.imagePreview" class="fixed top-0 left-0 inset-0 bg-black/80 backdrop-blur z-[1000] p-16 pt-20 flex items-center justify-center h-full max-h-full" :style="`width: ${ads.adsEnabled.value ? 'calc(100% - 440px)' : '100%'};`" @click="globalStore.closeImagePreview()">
       <div class="relative mx-auto" @click.stop :style="{maxWidth: `${computedAspectRatio?.value === 1 && computedAspectRatio?.by === 1 ? '80vh' : 'auto'}`}">
         <img draggable="false" v-if="!loading" :src="globalStore.imagePreview.url" class="rounded-lg shadow-2xl" />
         <Loader v-else />
