@@ -67,13 +67,13 @@
 
 <template>
   <transition name="transition-fade">
-    <div v-if="globalStore.modpackPreview" class="px-18 pt-20 absolute top-0 left-0 h-full bg-black/60 backdrop-blur z-50" :style="`width: ${ads.adsEnabled.value ? 'calc(100% - 400px)' : '100%'};`" @click.self="globalStore.closeModpackPreview()">
-      <div class="h-full max-w-[1000px] mx-auto bg-[#2A2A2A] rounded-t-xl">
+    <div v-if="globalStore.modpackPreview" class="px-18 pt-20 pb-10 absolute top-0 left-0 h-full bg-black/60 backdrop-blur z-50" :style="`width: ${ads.adsEnabled.value ? 'calc(100% - 440px)' : '100%'};`" @click.self="globalStore.closeModpackPreview()">
+      <div class="h-full max-w-[1000px] mx-auto bg-[#2A2A2A] rounded-xl">
         <Loader v-if="loading" />
         <div class="flex flex-col h-full" v-else-if="modpack">
           <header class="p-5 relative z-[1] rounded-t-xl" :style="`background-image: url(${backgroundArtwork}); background-size: cover;`">
-            <div class="absolute top-2 right-2 bg-black/70 backdrop-blur px-1 py-1 rounded-lg cursor-pointer" @click="globalStore.closeModpackPreview()">
-              <FontAwesomeIcon :icon="faTimes" fixed-width />
+            <div class="absolute top-2 right-2 bg-black/70 backdrop-blur px-2 py-2 rounded-lg cursor-pointer" @click="globalStore.closeModpackPreview()">
+              <FontAwesomeIcon :icon="faTimes" :fixedWidth="false" />
             </div>
             <div class="absolute -z-[1] inset-0 rounded-t-xl bg-gradient-to-t to-[#2A2A2A]/50 from-[#2A2A2A]"></div>
             <div class=" flex gap-6">
