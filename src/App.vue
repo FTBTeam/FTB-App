@@ -157,7 +157,7 @@ function refreshHandler(data: any) {
 }
 
 async function checkForFirstRun() {
-  if (!(await sendMessage("storage.get", { key: storageKeys.firstLaunch })).response) {
+  if ((await sendMessage("storage.get", { key: storageKeys.firstLaunch })).response !== "true") {
     globalStore.setOnboardingVisible(true);
   }
 }
