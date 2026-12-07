@@ -99,7 +99,7 @@ const headingImage = computed(() => {
 <template>
   <div class="changelogEntry wysiwyg select-text">
     <h2 v-if="showVersion">{{changelog.version}}{{ changelog.title != changelog.version ? ` ${changelog.title}` : "" }}</h2>
-    <img :src="headingImage" class="heading-image" alt="Heading image" v-if="headingImage" />
+    <img draggable="false" :src="headingImage" class="heading-image" alt="Heading image" v-if="headingImage" />
     <div v-if="changelog.header" v-html="parseMarkdown(changelog.header)" />
 
     <template v-for="(heading, key) in headings">

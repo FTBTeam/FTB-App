@@ -1,4 +1,5 @@
 import { MetaData } from '@platform';
+import type { Arg } from '@/utils/interface/impl/electron.ts';
 import dayjs from "dayjs";
 
 type Joiner = (...paths: string[]) => string;
@@ -52,6 +53,37 @@ export function getAppHome(os: string, homeDir: string, joiner: Joiner) {
   } else {
     return joiner(homeDir, '.ftba');
   }
+}
+
+/**
+ * Takes in an array of arguments and returns the ones that apply to this os and arch, formatted as strings.
+ *
+ * @param platform the value of `os.platform()`
+ * @param arch the value of `os.arch()`
+ */
+export function parseArgs(args: Arg[], platform: string, arch: string): string[] {
+  const ourOs = computeOs(platform);
+  const ourArch = computeArch(arch);
+
+  const finalOutput: string[] = [];
+  for (const arg of args) {
+    if (typeof arg === "string") {
+      finalOutput.push(arg)
+      continue;
+    }
+
+    if (arg.filter && arg.filter.os && !arg.filter.os.includes(ourOs)) {
+      continue;
+    }
+
+    if (arg.filter && arg.filter.arch && !arg.filter.arch.includes(ourArch)) {
+      continue;
+    }
+
+    finalOutput.push(arg.key ? `${arg.key}=${arg.value}` : arg.value);
+  }
+
+  return finalOutput;
 }
 
 export function jreHome(appHome: string, joiner: Joiner, isWindows: boolean, isMac: boolean) {

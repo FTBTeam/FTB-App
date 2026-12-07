@@ -30,17 +30,6 @@ const nodeUtils = {
     join: path.join, // Expose the `join` function from `path` module.
     resourcesPath: process.resourcesPath
   },
-  // @deprecated we shouldn't give fs to renderer process
-  fs: {
-    exists: fs.existsSync,
-    readFile: fs.readFileSync,
-    writeFile: fs.writeFileSync,
-    mkdir: fs.mkdirSync,
-    readdir: fs.readdirSync,
-    stat: fs.statSync,
-    rm: fs.rmSync,
-    rename: fs.renameSync,
-  },
   os: {
     platform: os.platform,
     homedir: os.homedir,

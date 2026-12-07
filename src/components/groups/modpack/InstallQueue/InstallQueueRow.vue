@@ -57,7 +57,7 @@ const status = computed(() => {
     <div class="flex items-center justify-between gap-4">
       <div class="name flex items-center gap-4">
         <div v-if="request.logo" class="relative">
-          <img class="rounded-lg border border-white/20" width="60" height="60" :src="request.logo" />
+          <img draggable="false" class="rounded-lg border border-white/20" width="60" height="60" :src="request.logo" />
 
           <div class="absolute inset-0 rounded bg-black/20 backdrop-blur-xs flex items-center justify-center" v-if="status">
             <span class="font-bold text-xl mr-0.5">{{ status.progress }}</span><span class="pt-1">%</span>
@@ -78,7 +78,7 @@ const status = computed(() => {
         </div>
       </div>
       
-      <div class="actions mr-1">
+      <div class="actions mr-1" v-if="!status || status.forInstanceUuid">
         <div class="btn">
           <FontAwesomeIcon :icon="faTimes" @click="cancelInstall(entry)" v-if="!cancelling" />
           <FontAwesomeIcon :icon="faCircleNotch" spin v-else />

@@ -1,7 +1,7 @@
 import Router, {RouterNames} from '@/router';
 import appPlatform from '@platform';
 import { marked } from 'marked';
-import * as client from 'openid-client'
+import DOMPurify from 'dompurify';
 
 export async function safeNavigate(name: RouterNames, params?: any, query?: any) {
   if (Router.currentRoute.value.name === name) {
@@ -67,16 +67,10 @@ marked.use({ hooks: {
     }
 } });
 
-export const parseMarkdown = (input: string) => {
-  return marked.parse(input);
+export const sanitizeHtml = (html: string) => {
+  return DOMPurify.sanitize(html, { ADD_ATTR: ['target'] });
 }
 
-
-let config: client.Configuration | null = null;
-export async function getOrCreateOauthClient(): Promise<client.Configuration> {
-  if (!config) {
-    config = await client.discovery(new URL("https://identity.feed-the-beast.com/realms/FTB"), "ftb-app");
-  }
-  
-  return config;
+export const parseMarkdown = (input: string) => {
+  return sanitizeHtml(marked.parse(input, { async: false }));
 }

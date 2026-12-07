@@ -33,7 +33,7 @@ const statusMessages = [
   "Having fun on GTA 6?",
   "Gathering blocks...",
   "Time for a break from Vice City?",
-  "Took less than 13 years to load, promise",
+  "Taking less than 13 years to load, promise...",
   "Swapping the getaway car for a minecart",
   "Punching trees, no wanted level required",
   "Six stars? We only do diamonds",
@@ -271,7 +271,7 @@ async function attemptCheckJava() {
   <div id="app-prelauncher">
     <div class="card">
       <div id="highlighter"></div>
-      <img src="/assets/images/branding/ftb-gta-logo.webp" alt="FTB Logo" width="240" style="margin-bottom: 2rem;" />
+      <img draggable="false" src="/assets/images/branding/ftb-gta-logo.webp" alt="FTB Logo" width="240" style="margin-bottom: 2rem;" />
 
       <div id="bypass-button" :class="{'hidden': !showBypassButton}" @click="() => checkForJava()">
         Skip

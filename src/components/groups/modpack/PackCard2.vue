@@ -4,8 +4,8 @@ import {RouterNames} from '@/router';
 import {SugaredInstanceJson} from '@/core/types/javaApi';
 import ProgressBar from '@/components/ui/ProgressBar.vue';
 import UpdateConfirmModal from '@/components/modals/UpdateConfirmModal.vue';
-import {AppContextController} from '@/core/context/contextController';
-import {ContextMenus} from '@/core/context/contextMenus';
+import {openContextMenu} from '@/core/context/contextMenu';
+import {instanceMenu} from '@/core/context/menus/instanceMenu';
 import {InstanceActions} from '@/core/actions/instanceActions';
 import { watch, ref, onMounted, computed } from 'vue';
 import { useFetchingPack } from '@/components/groups/modpack/useFetchingPack.ts';
@@ -82,11 +82,7 @@ function openInstanceMenu(event: MouseEvent) {
     return;
   }
 
-  AppContextController.openMenu(ContextMenus.INSTANCE_MENU, event, () => {
-    return {
-      instance: instance
-    }
-  });
+  openContextMenu(event, instanceMenu(instance));
 }
 
 const modloader = computed(() => resolveModloader(instance));
@@ -146,17 +142,17 @@ function _versionName() {
       </div>
       <div class="artwork-container aspect-square">
         <div class="flex h-full items-center justify-center rounded-lg bg-black/20">
-          <img class="object-contain rounded-lg" :src="packLogo" alt="Modpack Artwork">
+          <img draggable="false" class="object-contain rounded-lg" :src="packLogo" alt="Modpack Artwork">
         </div>
         <div class="notifiers">
           <div class="notifier modloader" aria-label="Minecraft Forge" data-balloon-pos="down-left" v-if="modloader.toLowerCase() === 'forge'">
-            <img :width="30" src="../../../assets/images/forge.svg" alt="" />
+            <img draggable="false" :width="30" src="../../../assets/images/forge.svg" alt="" />
           </div>
           <div class="notifier modloader" aria-label="Fabric" data-balloon-pos="down-left" v-if="modloader.toLowerCase() === 'fabric'">
-            <img :width="30" src="../../../assets/images/fabric.webp" alt="" />
+            <img draggable="false" :width="30" src="../../../assets/images/fabric.webp" alt="" />
           </div>
           <div class="notifier modloader" aria-label="NeoForge" data-balloon-pos="down-left" v-if="modloader.toLowerCase() === 'neoforge'">
-            <img :width="30" src="../../../assets/images/neoforge.png" alt="" />
+            <img draggable="false" :width="30" src="../../../assets/images/neoforge.png" alt="" />
           </div>
         </div>
         

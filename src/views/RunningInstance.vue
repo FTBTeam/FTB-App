@@ -24,8 +24,8 @@ import {
 import {RecycleScroller} from 'vue-virtual-scroller'
 import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
 import {artworkFileOrElse} from '@/utils/helpers/packHelpers.ts';
-import {AppContextController} from '@/core/context/contextController';
-import {ContextMenus} from "@/core/context/contextMenus.ts";
+import {openContextMenu} from '@/core/context/contextMenu';
+import {runningInstanceMenu} from "@/core/context/menus/runningInstanceOptionsMenu.ts";
 import {InstanceController} from "@/core/controllers/InstanceController.ts";
 
 const logger = createLogger("LaunchingPage.vue");
@@ -235,7 +235,11 @@ function showContextMenu(event: MouseEvent) {
   event.preventDefault()
   event.stopPropagation();
   
-  AppContextController.openMenu(ContextMenus.RUNNING_INSTANCE_OPTIONS_MENU, event, () => ({ instance: instance.value }));
+  if (!instance.value) {
+    return;
+  }
+
+  openContextMenu(event, runningInstanceMenu(instance.value));
 }
 
 async function playAgain() {
@@ -269,7 +273,7 @@ function resetPageState(firstTime = false) {
 <template>
   <div class="pack-loading">
     <header class="flex">
-      <img v-if="instance" :src="artworkFileOrElse(instance)" class="art rounded-2xl shadow mr-8" width="135" alt="" />
+      <img draggable="false" v-if="instance" :src="artworkFileOrElse(instance)" class="art rounded-2xl shadow mr-8" width="135" alt="" />
 
       <div class="body flex-1">
         <h3 class="text-xl font-bold mb-2">

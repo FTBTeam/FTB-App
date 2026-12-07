@@ -5,8 +5,8 @@ import {
   AllRichModData,
   BaseData,
   CurseMetadata,
-  InstanceJson,
   ModInfo,
+  SugaredInstanceJson,
   UpdateAvailable
 } from '@/core/types/javaApi';
 import {containsIgnoreCase} from '@/utils/helpers/stringHelpers';
@@ -19,20 +19,22 @@ import {createLogger} from '@/core/logger';
 import { computed, onMounted, onUnmounted, ref, watch } from 'vue';
 import { useAppStore } from '@/store/appStore.ts';
 import {
+  faArrowRotateRight,
   faCircleNotch,
   faDownload, faEllipsisVertical,
   faFilter,
+  faFolder,
   faPlus,
   faSearch,
 } from '@fortawesome/free-solid-svg-icons';
+import appPlatform from '@platform';
 // @ts-ignore (Literally no types :tada:)
 import { RecycleScroller } from 'vue-virtual-scroller'
 import 'vue-virtual-scroller/dist/vue-virtual-scroller.css'
 import { FontAwesomeIcon } from '@fortawesome/vue-fontawesome';
 import { Input } from '@/components/ui';
 import {prettyByteFormat} from "@/utils";
-import {AppContextController} from "@/core/context/contextController.ts";
-import {ContextMenus} from "@/core/context/contextMenus.ts";
+import {openContextMenu} from "@/core/context/contextMenu.ts";
 import UiSelectSingle from "@/components/ui/select/UiSelectSingle.vue";
 
 const logger = createLogger("ModpackMods.vue")
@@ -40,7 +42,7 @@ const logger = createLogger("ModpackMods.vue")
 const {
   instance,
 } = defineProps<{
-  instance: InstanceJson;
+  instance: SugaredInstanceJson;
 }>();
 
 const filters = [
@@ -139,7 +141,9 @@ function onModUpdateEvent(data: BaseData & any) {
 
   const typedPayload = data as UpdateAvailable;
   
-  modUpdates.value[typedPayload.file.sha1] = [typedPayload.file, typedPayload.update];
+  if (typedPayload.file.sha1) {
+    modUpdates.value[typedPayload.file.sha1] = [typedPayload.file, typedPayload.update];
+  }
   modUpdatesAvailableKeys.value = Object.keys(modUpdates.value);
 }
 
@@ -157,12 +161,38 @@ async function updateMod(key: string) {
 
   if (result.status === "success" || result.status === "processing") {
     if (result.status === "processing") {
-      updatingModPacketToShas.value[result.requestId] = mod.sha1;
+      if (mod.sha1) {
+        updatingModPacketToShas.value[result.requestId] = mod.sha1;
+      }
       updatingModShas.value.push(key);
     } else {
       await getModList(false) // This isn't really something that happens
     }
   }
+}
+
+function openOptionsMenu(event: MouseEvent) {
+  openContextMenu(event, [
+    {
+      title: 'Open Mods folder',
+      icon: faFolder,
+      async action() {
+        const folder = instance.rootDirs?.includes("mods") ? appPlatform.io.pathJoin(instance.path, "mods") : instance.path;
+        await appPlatform.io.openFinder(folder);
+      }
+    },
+    {
+      title: 'Refresh Mods list',
+      icon: faArrowRotateRight,
+      action: () => getModList(true)
+    },
+    {
+      title: 'Update All Mods',
+      icon: faDownload,
+      action: () => updateAll(),
+      hidden: instance.locked || !modUpdatesAvailableKeys.value.length
+    }
+  ]);
 }
 
 // TODO: This has basically no feedback. Awful UX.
@@ -173,6 +203,10 @@ function updateAll() {
 }
 
 async function toggleMod(file: ModInfo) {
+  if (!file.sha1) {
+    return;// This shouldn't be possible but migrations are fun.
+  }
+  
   togglingShas.value.push(file.sha1)
   try {
     const toggleQuery = await sendMessage("instanceModToggle", {
@@ -244,14 +278,7 @@ const installedMods = computed<[number, number][]>(() => {
       <Input :icon="faSearch" class="flex-1" fill placeholder="Search..." v-model="search" />
       
       <ui-button type="success" @click="searchingForMods = true" :icon="faPlus" :data-balloon-length="instance.locked ? 'medium' : undefined" :aria-label="instance.locked ? 'This instance is locked, to add more content you will need to unlock it in settings.' : 'Add more mods'" :disabled="instance.locked" />
-      <ui-button @click.prevent.stop="(e) => AppContextController.openMenu(ContextMenus.MODPACK_MODS_MENU, e, () => ({ 
-        instance: instance,
-        hasModUpdates: modUpdatesAvailableKeys.length,
-        actions: {
-          refreshMods: () => getModList(true),
-          updateAll: () => updateAll(),
-        }
-      }))" :icon="faEllipsisVertical">Options</ui-button>
+      <ui-button @click.prevent.stop="openOptionsMenu" :icon="faEllipsisVertical">Options</ui-button>
       <UiSelectSingle :options="filters" :icon="faFilter" placeholder="Filter" placement="bottom-end" v-model="filterType" />
     </div>
     
@@ -259,7 +286,7 @@ const installedMods = computed<[number, number][]>(() => {
       <p class="text-center italic opacity-80" v-if="!packMods.length">{{ instance.name }} does not have any mods installed</p>
       <recycle-scroller v-else class="complex-mod mod" :items="packMods" :item-size="54" key-field="index" v-slot="{ item }">
         <div class="p-2 flex gap-6 items-center mb-4 hover:bg-[#202020] rounded-lg">
-          <img v-if="item.curse && item.curse.icon" :src="item.curse.icon" class="rounded" width="40" alt="">
+          <img draggable="false" v-if="item.curse && item.curse.icon" :src="item.curse.icon" class="rounded" width="40" alt="">
           <div class="placeholder bg-black rounded mt-2" style="width: 40px; height: 40px" v-else-if="item.fileName !== ''"></div>
           
           <div class="main flex-1 transition-opacity duration-200" :class="{'opacity-50': !item.enabled}">
@@ -278,13 +305,13 @@ const installedMods = computed<[number, number][]>(() => {
           </div>
           
           <div class="meta flex gap-6 items-center">
-            <div class="update" v-if="!instance.locked && modUpdatesAvailableKeys.includes(item.sha1) && !updatingModShas.includes(item.sha1)" :aria-label="`Update available (${modUpdates[item.sha1][0].fileName} -> ${modUpdates[item.sha1][1].name})`" data-balloon-pos="down-right" @click="updateMod(item.sha1)">
+            <div class="update" v-if="!instance.locked && modUpdatesAvailableKeys.includes(item.sha1 ?? '') && !updatingModShas.includes(item.sha1 ?? '')" :aria-label="`Update available (${modUpdates[item.sha1!][0].fileName} -> ${modUpdates[item.sha1!][1].name})`" data-balloon-pos="down-right" @click="updateMod(item.sha1!)">
               <FontAwesomeIcon :icon="faDownload" :fixed-width="true" />
             </div>
-            <div class="updating" v-if="!instance.locked && updatingModShas.includes(item.sha1)">
+            <div class="updating" v-if="!instance.locked && updatingModShas.includes(item.sha1 ?? '')">
               <FontAwesomeIcon :spin="true" :icon="faCircleNotch" :fixed-width="true" />
             </div>
-            <ui-toggle class="mr-1" :use-model="false" v-if="item.fileName !== ''"  @input="() => toggleMod(item)" :value="item.enabled" :disabled="togglingShas.includes(item.sha1)" />
+            <ui-toggle class="mr-1" :use-model="false" v-if="item.fileName !== ''"  @input="() => toggleMod(item)" :value="item.enabled" :disabled="togglingShas.includes(item.sha1 ?? '')" />
           </div>
         </div>
       </recycle-scroller>

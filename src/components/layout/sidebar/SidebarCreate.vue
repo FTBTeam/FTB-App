@@ -85,7 +85,7 @@ function close(event: any) {
 <!--        </div>-->
         <div class="option curse" @click="selectCurseFileToImport">
           <div class="icon">
-            <img src="@/assets/curse-logo.svg" width="20" alt="" />
+            <img draggable="false" src="@/assets/curse-logo.svg" width="20" alt="" />
           </div>
           <p>Curse Import</p>
           <small>Import a CurseForge .zip file</small>

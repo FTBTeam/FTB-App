@@ -177,7 +177,7 @@ const modLink = computed(() => {
      <modal-body v-if="mod">
        <div class="mt-4 mb-4 flex gap-6 items-center">
          <div class="bg-white/5 border border-white/10 inline-block rounded-lg p-2">
-           <img :src="modLogo" class="max-h-[80px]" />
+           <img draggable="false" :src="modLogo" class="max-h-[80px]" />
          </div>
          
          <div>
@@ -204,7 +204,7 @@ const modLink = computed(() => {
 
        <div v-if="!installing" class="pt-8">
          <div class="flex items-center gap-4 mb-6">
-           <img src="../../assets/curse-logo.svg" alt="CurseForge logo" width="26" />
+           <img draggable="false" src="../../assets/curse-logo.svg" alt="CurseForge logo" width="26" />
            <b class="block text-lg">About mod installs</b>
          </div>
          <ul class="flex flex-col gap-3 list-disc pl-4">

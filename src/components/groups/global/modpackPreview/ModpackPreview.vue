@@ -67,17 +67,17 @@
 
 <template>
   <transition name="transition-fade">
-    <div v-if="globalStore.modpackPreview" class="px-18 pt-20 absolute top-0 left-0 h-full bg-black/60 backdrop-blur z-50" :style="`width: ${ads.adsEnabled.value ? 'calc(100% - 400px)' : '100%'};`" @click.self="globalStore.closeModpackPreview()">
-      <div class="h-full max-w-[1000px] mx-auto bg-[#2A2A2A] rounded-t-xl">
+    <div v-if="globalStore.modpackPreview" class="px-18 pt-20 pb-10 absolute top-0 left-0 h-full bg-black/60 backdrop-blur z-50" :style="`width: ${ads.adsEnabled.value ? 'calc(100% - 440px)' : '100%'};`" @click.self="globalStore.closeModpackPreview()">
+      <div class="h-full max-w-[1000px] mx-auto bg-[#2A2A2A] rounded-xl">
         <Loader v-if="loading" />
         <div class="flex flex-col h-full" v-else-if="modpack">
           <header class="p-5 relative z-[1] rounded-t-xl" :style="`background-image: url(${backgroundArtwork}); background-size: cover;`">
-            <div class="absolute top-2 right-2 bg-black/70 backdrop-blur px-1 py-1 rounded-lg cursor-pointer" @click="globalStore.closeModpackPreview()">
-              <FontAwesomeIcon :icon="faTimes" fixed-width />
+            <div class="absolute top-2 right-2 bg-black/70 backdrop-blur px-2 py-2 rounded-lg cursor-pointer" @click="globalStore.closeModpackPreview()">
+              <FontAwesomeIcon :icon="faTimes" :fixedWidth="false" />
             </div>
             <div class="absolute -z-[1] inset-0 rounded-t-xl bg-gradient-to-t to-[#2A2A2A]/50 from-[#2A2A2A]"></div>
             <div class=" flex gap-6">
-              <img alt="Modpack Artwork" @click="previewImage(logoArtwork)" v-if="logoArtwork" :src="logoArtwork" class="w-32 h-32 rounded-2xl shadow-2xl outline-2 outline-white/20" />
+              <img draggable="false" alt="Modpack Artwork" @click="previewImage(logoArtwork)" v-if="logoArtwork" :src="logoArtwork" class="w-32 h-32 rounded-2xl shadow-2xl outline-2 outline-white/20" />
               <div>
                 <h1 class="text-shadow font-bold text-2xl pt-3">{{modpack.name}}</h1>
                 <p :title="modpack.synopsis" class="text-shadow text-lg mt-2 line-clamp-3">{{modpack.synopsis}}</p>
@@ -90,7 +90,7 @@
               </div>
             </div>
             <nav class="flex gap-3 mt-6 mb-2 items-center text-[13px]">
-              <div class="flex gap-4 cursor-pointer items-center bg-green-600 hover:bg-green-500 transition-colors duration-200 font-bold rounded-xl py-4 px-6" @click="showInstallModal = true"><FontAwesomeIcon :icon="faDownload" /> Install</div>
+              <div v-if="!globalStore.modpackPreview?.hideInstall" class="flex gap-4 cursor-pointer items-center bg-green-600 hover:bg-green-500 transition-colors duration-200 font-bold rounded-xl py-4 px-6" @click="showInstallModal = true"><FontAwesomeIcon :icon="faDownload" /> Install</div>
               <div class="flex gap-2 flex-1 rounded-xl p-2 bg-[#2A2A2A]/65 backdrop-blur">
                 <div @click="() => tab = 'overview'" class="cursor-pointer hover:bg-white/10 transition-colors duration-300 rounded-lg py-2 px-5" :class="{'!bg-blue-600': tab === 'overview'}">Overview</div>
                 <div @click="() => tab = 'mods'" class="cursor-pointer hover:bg-white/10 transition-colors duration-300 rounded-lg py-2 px-5" :class="{'!bg-blue-600': tab === 'mods'}">Mods</div>
@@ -98,7 +98,7 @@
                 <div @click="() => tab = 'gallery'" class="cursor-pointer hover:bg-white/10 transition-colors duration-300 rounded-lg py-2 px-5" :class="{'!bg-blue-600': tab === 'gallery'}">Gallery</div>
               </div>
               <a class="flex items-center gap-4 text-nowrap py-3.5 px-4 rounded-xl bg-[#2A2A2A]/65 hover:bg-[#1b57c4] transition-colors duration-200 backdrop-blur" target="_blank" :href="`https://bisecthosting.com/ftb?r=app-modpack-${modpack.provider === 'curseforge' ? 'curseforge' : modpack.slug}`">
-                <img width="24" class="" src="../../../../assets/images/branding/bh-logo.svg" alt="" />
+                <img draggable="false" width="24" class="" src="../../../../assets/images/branding/bh-logo.svg" alt="" />
                 <span :class="{'hidden xl:inline-block': ads.adsEnabled.value}">Host a server</span>
               </a>
             </nav>

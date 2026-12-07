@@ -11,11 +11,8 @@ const installStore = useInstallStore();
 const open = ref(false)
 const rootElm = useTemplateRef("root");
 
-watch(() => installStore.currentInstall, () => {
-  if (installStore.installQueue?.length === 0 && installStore.currentInstall) {
-    open.value = true;
-  }
-})
+const hasActivity = computed(() => !!installStore.currentInstall || installStore.installQueue.length > 0);
+watch(hasActivity, (active) => open.value = active);
 
 useAttachDomEvent<MouseEvent>('click', close);
 
@@ -32,7 +29,7 @@ const onlyQueue = computed(() => {
 
 <template>
   <transition name="transition-fade">
-    <div class="app-install my-2" v-if="installStore.currentInstall || installStore.installQueue.length > 0" ref="root">
+    <div class="app-install my-2" v-if="hasActivity" ref="root">
       <div class="btn flex items-center" @click="open = !open">
         <div class="relative">
           <FontAwesomeIcon :icon="faDownload" />
@@ -50,7 +47,7 @@ const onlyQueue = computed(() => {
           </div>
           <div class="group" v-if="onlyQueue.length > 0">
             <div class="name">Queue</div>
-            <InstallQueueRow class="row" v-for="(item, index) in onlyQueue" :key="index" :is-next="index === 0" :entry="item" :is-install="false" />
+            <InstallQueueRow class="row" v-for="(item, index) in onlyQueue" :key="item.uuid" :is-next="index === 0" :entry="item" :is-install="false" />
           </div>
         </div>
       </transition>

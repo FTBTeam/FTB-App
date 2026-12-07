@@ -95,22 +95,22 @@ const curseforgeWebsite = computed(() => apiPack?.links?.find(e => e.type === 'w
         data-balloon-pos="left"
         aria-label="FTB Modpack"
       >
-        <img src="../../../assets/images/ftb-logo.svg" alt="" />
+        <img draggable="false" src="../../../assets/images/ftb-logo.svg" alt="" />
       </div>
       <a class="origin icon !cursor-pointer" v-else-if="packInfo.provider !== 'ftb' && curseforgeWebsite" data-balloon-pos="left" aria-label="Curseforge Modpack" target="_blank" :href="curseforgeWebsite">
-        <img src="../../../assets/curse-logo.svg" alt="" />
+        <img draggable="false" src="../../../assets/curse-logo.svg" alt="" />
       </a>
       <div class="origin icon" v-else-if="packInfo.provider !== 'ftb' && !curseforgeWebsite" data-balloon-pos="left" aria-label="Curseforge Modpack">
-        <img src="../../../assets/curse-logo.svg" alt="" />
+        <img draggable="false" src="../../../assets/curse-logo.svg" alt="" />
       </div>
       <div class="modloader icon" v-if="packInfo.modloader === 'neoforge'" data-balloon-pos="left" aria-label="NeoForge Modloader">
-        <img src="../../../assets/images/neoforge.png" alt="" />
+        <img draggable="false" src="../../../assets/images/neoforge.png" alt="" />
       </div>
       <div class="modloader icon" v-if="packInfo.modloader === 'forge'" data-balloon-pos="left" aria-label="Forge Modloader">
-        <img src="../../../assets/images/forge.svg" alt="" />
+        <img draggable="false" src="../../../assets/images/forge.svg" alt="" />
       </div>
       <div class="modloader icon" v-if="packInfo.modloader === 'fabric'" data-balloon-pos="left" aria-label="Fabric Modloader">
-        <img src="../../../assets/images/fabric.webp" alt="" />
+        <img draggable="false" src="../../../assets/images/fabric.webp" alt="" />
       </div>
     </div>
   </div>
