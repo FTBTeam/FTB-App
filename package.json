@@ -55,17 +55,17 @@
     "@fortawesome/free-solid-svg-icons": "^7.3.1",
     "@fortawesome/vue-fontawesome": "^3.3.3",
     "@overwolf/ow-cli": "0.1.8",
-    "@overwolf/ow-electron": "^39.8.13",
+    "@overwolf/ow-electron": "^44.11.3",
     "@overwolf/ow-electron-builder": "^26.18.2",
     "@overwolf/types": "^3.24.11",
     "@tailwindcss/vite": "^4.2.2",
     "@types/adm-zip": "^0.5.8",
-    "@types/node": "^22.2.0",
+    "@types/node": "^24.9.0",
     "@types/semver": "^7.7.1",
     "@vitejs/plugin-vue": "^5.0.4",
     "archiver": "^5.3.2",
     "cross-env": "^10.1.0",
-    "electron": "^39.8.10",
+    "electron": "44.11.3",
     "electron-builder": "^26.18.0",
     "electron-log": "^5.4.4",
     "glob": "^13.0.6",
@@ -79,8 +79,5 @@
     "vitest": "^4.1.10",
     "vue-tsc": "^2.2.12",
     "yaml": "^2.9.0"
-  },
-  "overrides": {
-    "yauzl": "3.3.1"
   }
 }

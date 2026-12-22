@@ -5,10 +5,10 @@ appId: dev.ftb.app
 copyright: Copyright © 2026 - Feed The Beast Ltd
 generateUpdatesFilesForAllChannels: true
 files:
-  - '!**/*'
-  - 'dist/**/*'
-  - 'dist-electron/**/*'
-  - 'package.json'
+  - "!**/*"
+  - "dist/**/*"
+  - "dist-electron/**/*"
+  - "package.json"
 publish:
   provider: generic
   url: https://piston.feed-the-beast.com/app
@@ -39,6 +39,7 @@ win:
     publisherName: Feed The Beast Ltd
   icon: ./resources/icons/app-icon-windows.ico
 mac:
+  minimumSystemVersion: "13.0"
   hardenedRuntime: true
   gatekeeperAssess: false
   target:
