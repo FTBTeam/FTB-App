@@ -42,7 +42,11 @@ ipcMain.on("action/reload-main-window", async () => {
 });
 
 ipcMain.on("action/write-to-clipboard", async (_, data) => {
-  clipboard.writeText(data);
+  try {
+    await clipboard.writeText(data);
+  } catch (e) {
+    log.error("Failed to write to the clipboard", e);
+  }
 });
 
 ipcMain.on('action/open-dev-tools', (event) => {
@@ -87,6 +91,8 @@ ipcMain.on('action/control-window', (event, data) => {
   }
 });
 
+let lastSelectFileDir: string | undefined;
+
 ipcMain.handle('action/select-file', async (event, data) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window) {
@@ -98,6 +104,7 @@ ipcMain.handle('action/select-file', async (event, data) => {
   log.debug("Selecting file using the frontend")
   const result = await dialog.showOpenDialog(window, {
     properties: ['openFile', 'showHiddenFiles', 'dontAddToRecent'],
+    defaultPath: lastSelectFileDir,
     filters: filter ? [
       {
         name: filter,
@@ -108,6 +115,7 @@ ipcMain.handle('action/select-file', async (event, data) => {
   });
 
   if (result.filePaths.length > 0) {
+    lastSelectFileDir = path.dirname(result.filePaths[0]);
     return result.filePaths[0];
   }
 });
