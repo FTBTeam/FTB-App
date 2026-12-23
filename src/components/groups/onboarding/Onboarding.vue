@@ -156,7 +156,7 @@ async function skipOnboarding() {
   }
 
   const {response: accepted} = await sendMessage("storage.get", {key: storageKeys.firstLaunch});
-  if (!accepted) {
+  if (accepted !== "true") {
     showPrivacyModal.value = true;
     return;
   }

@@ -10,6 +10,7 @@ import path from 'path';
 import { JavaVerifier } from './javaVerifier.ts';
 import log from 'electron-log/main';
 import {updateApp} from "./updater.ts";
+import type { CmpTab } from "../src/utils/interface/electron-overwolf-interface.ts";
 
 let checkUpdaterLock = false;
 
@@ -42,7 +43,11 @@ ipcMain.on("action/reload-main-window", async () => {
 });
 
 ipcMain.on("action/write-to-clipboard", async (_, data) => {
-  clipboard.writeText(data);
+  try {
+    await clipboard.writeText(data);
+  } catch (e) {
+    log.error("Failed to write to the clipboard", e);
+  }
 });
 
 ipcMain.on('action/open-dev-tools', (event) => {
@@ -87,6 +92,8 @@ ipcMain.on('action/control-window', (event, data) => {
   }
 });
 
+let lastSelectFileDir: string | undefined;
+
 ipcMain.handle('action/select-file', async (event, data) => {
   const window = BrowserWindow.fromWebContents(event.sender);
   if (!window) {
@@ -98,6 +105,7 @@ ipcMain.handle('action/select-file', async (event, data) => {
   log.debug("Selecting file using the frontend")
   const result = await dialog.showOpenDialog(window, {
     properties: ['openFile', 'showHiddenFiles', 'dontAddToRecent'],
+    defaultPath: lastSelectFileDir,
     filters: filter ? [
       {
         name: filter,
@@ -108,6 +116,7 @@ ipcMain.handle('action/select-file', async (event, data) => {
   });
 
   if (result.filePaths.length > 0) {
+    lastSelectFileDir = path.dirname(result.filePaths[0]);
     return result.filePaths[0];
   }
 });
@@ -267,14 +276,47 @@ ipcMain.handle('updater:check-for-update', async () => {
 })
 
 // OW Electron stuff
-ipcMain.handle("ow/cpm/is-required", async () => {
-  return (app as any).overwolf.isCMPRequired();
-})
 
-ipcMain.handle("ow/cpm/open-window", async (_, data) => {
-  (app as any).overwolf.openAdPrivacySettingsWindow({
-    purposes: data ?? "purposes"
+const cmpTheme = {
+  backgroundColor: "#2a2a2a",
+  textColor: "#e5e5e5",
+  titleColor: "#ffffff",
+  buttonColor: "#4f39f6",
+  buttonHoverColor: "#615fff",
+  buttonTextColor: "#ffffff",
+  preLoaderSpinnerColor: "#4f39f6"
+} as const;
+
+function senderWindow(event: Electron.IpcMainInvokeEvent) {
+  return BrowserWindow.fromWebContents(event.sender) ?? undefined;
+}
+
+ipcMain.handle("ow/cpm/open-window", async (event, tab?: CmpTab) => {
+  const parent = senderWindow(event);
+  try {
+    await app.overwolf.openAdPrivacySettingsWindow({
+      ...cmpTheme,
+      parent,
+      modal: !!parent,
+      tab: tab ?? "purposes",
+    });
+  } catch (e) {
+    log.error("Failed to open the CMP window", e);
+  }
+});
+
+ipcMain.handle("ow/cpm/ensure-first-layer", async (event) => {
+  if (!(await app.overwolf.shouldShowCMPFirstLayer())) {
+    return;
+  }
+
+  log.info("User has not answered the CMP yet, showing the first layer");
+  await app.overwolf.openCMPFirstLayerWindow({
+    ...cmpTheme,
+    parent: senderWindow(event),
+    appName: "FTB App",
   });
+  log.info("CMP first layer completed");
 });
 
 ipcMain.handle("getScreenSize", async () => {

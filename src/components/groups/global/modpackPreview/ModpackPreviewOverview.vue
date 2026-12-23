@@ -22,8 +22,8 @@ const expectedRam = computed(() => modpack.versions?.[0].specs?.minimum ?? 1024 
   <div class="mb-6 flex flex-wrap gap-8">
     <Stat title="Powered by" :value="poweredBy" />
     <Stat title="For" :value="minecraftVersion" />
+    <Stat title="RAM" :value="`At least ${prettyByteFormat(expectedRam * (1024 * 1024))}`" />
     <Stat title="Created by" :value="modpack.authors.map(e => e.name).join(', ')" />
-    <Stat title="Expects" :value="`At least ${prettyByteFormat(expectedRam * (1024 * 1024))} RAM`" />
   </div>
   
   <suspense>

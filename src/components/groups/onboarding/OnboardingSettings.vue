@@ -140,8 +140,8 @@ async function changeLocation() {
   <div class="flex flex-col items-center justify-center min-h-full">
     <div class="w-[670px] grid gap-8 py-8">
       <div>
-        <h1 class="text-3xl mb-3 font-black">We've set things up for you</h1>
-        <p class="text-white/90">Based on this PC. Change anything now, or later in Settings.</p>
+        <h1 class="text-3xl mb-3 font-black">Settings</h1>
+        <p class="text-white/90">We've configured some defaults based on your system, you can change these now, or later in Settings.</p>
       </div>
 
       <div v-if="settings" class="bg-black/40 rounded-lg border border-white/10 divide-y divide-white/10">
@@ -156,7 +156,7 @@ async function changeLocation() {
         <div class="setup-row flex-wrap">
           <div class="setup-icon text-green-400 bg-green-400/15"><FontAwesomeIcon :icon="faCheck" /></div>
           <div class="flex-1">
-            <p class="font-bold">Memory per game</p>
+            <p class="font-bold">Default RAM per instance</p>
             <p class="setup-desc">
               <template v-if="systemMemory">Your PC has {{ systemMemory }}. </template>You can also change this for each pack.
             </p>
@@ -177,8 +177,8 @@ async function changeLocation() {
         <div class="setup-row flex-wrap">
           <div class="setup-icon text-green-400 bg-green-400/15"><FontAwesomeIcon :icon="faCheck" /></div>
           <div class="flex-1">
-            <p class="font-bold">Game window</p>
-            <p class="setup-desc">The size Minecraft opens at.</p>
+            <p class="font-bold">Default game window size</p>
+            <p class="setup-desc">The default size Minecraft opens at, each instance can change this.</p>
           </div>
           <button class="setup-value" :class="{'is-editing': editing === 'window'}" @click="toggleEditing('window')">
             {{ windowSummary }}
@@ -197,7 +197,7 @@ async function changeLocation() {
         <div class="setup-row">
           <div class="setup-icon text-green-400 bg-green-400/15"><FontAwesomeIcon :icon="faCheck" /></div>
           <div class="flex-1">
-            <p class="font-bold">Pack updates</p>
+            <p class="font-bold">Default Pack stability</p>
             <p class="setup-desc">Which updates we let you know about. Release is the most stable.</p>
           </div>
           <ReleaseChannelSelector class="shrink-0" v-model="updateChannel" />

@@ -1,5 +1,7 @@
 import {JavaLicenses, JavascriptLicenses} from '@/core/types/external/licenses.types';
 
+export type CmpTab = 'purposes' | 'features' | 'vendors';
+
 /**
  * This isn't my final form, I should be more unified and less hacky on some of
  * the overwolf methods as we're doing a lot of dropping of passed params on specific
@@ -80,8 +82,8 @@ export interface App {
   changeAppChannel(channel: string): Promise<void>;
   
   cpm: {
-    required(): Promise<boolean>;
-    openWindow(tab: 'purposes' | 'features' | 'vendors'): Promise<void>;
+    openWindow(tab: CmpTab): Promise<void>;
+    ensureFirstLayer(): Promise<void>;
   },
 
   getProtocolUrl(): Promise<string | null>;

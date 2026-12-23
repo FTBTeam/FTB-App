@@ -116,10 +116,6 @@ const isUnix = computed(async () => await appPlatform.utils.getOsType() !== "win
   position: relative;
   transition: background-color 0.3s ease-in-out;
 
-  .system-frame & {
-    display: none;
-  }
-  
   &.blurred {
     background-color: var(--color-navbar);
   }

@@ -85,3 +85,4 @@ dist-electron
 
 .ftba/
 subprocess/local.properties
+*.tsbuildinfo
