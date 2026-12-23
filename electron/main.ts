@@ -39,6 +39,7 @@ export const appData: AppData = {
   subprocess: null,
   mainWindow: null,
   prelaunchWindow: null,
+  gameWindow: null,
   options: {
     startInFullscreen: false,
     openDebugTools: !!process.env.VITE_DEV_SERVER_URL,
@@ -174,10 +175,10 @@ async function createPreLaunchWindow() {
   appData.prelaunchWindow = newWindow;
 
   if (VITE_DEV_SERVER_URL) {
-    newWindow.loadURL(VITE_DEV_SERVER_URL + "prelaunch.html").catch(log.warn)
+    newWindow.loadURL(VITE_DEV_SERVER_URL + "window/prelaunch.html").catch(log.warn)
   } else {
     // win.loadFile('dist/index.html')
-    newWindow.loadFile(path.join(RENDERER_DIST, 'prelaunch.html')).catch(log.warn)
+    newWindow.loadFile(path.join(RENDERER_DIST, 'window/prelaunch.html')).catch(log.warn)
   }
 
   newWindow.on("ready-to-show", () => {
@@ -245,12 +246,14 @@ async function createWindow() {
     if (appData.options.startInFullscreen) {
       newWindow.maximize()
     }
+
+    createGameWindow();
   })
 
   if (VITE_DEV_SERVER_URL) {
-    await newWindow.loadURL(VITE_DEV_SERVER_URL)
+    await newWindow.loadURL(VITE_DEV_SERVER_URL + "window/index.html")
   } else {
-    await newWindow.loadFile(path.join(RENDERER_DIST, 'index.html'))
+    await newWindow.loadFile(path.join(RENDERER_DIST, 'window/index.html'))
   }
 
   newWindow.webContents.setWindowOpenHandler((data) => {
@@ -270,6 +273,64 @@ async function createWindow() {
     }
     appData.mainWindow = null;
   });
+}
+
+// TODO: Deduplicate some of this logic.
+async function createGameWindow() {
+  if (appData.gameWindow) {
+    // TODO: This should just send a message to say to update to the new data.
+    appData.gameWindow.destroy();
+    appData.gameWindow = null;
+    log.log("Game window already exists, closing it")
+  }
+
+  log.debug("Creating Game window")
+
+  const newWindow = new BrowserWindow({
+    title: 'Game Window',
+    // Same as the main window so the ad aside fits
+    minWidth: 1220,
+    minHeight: 895,
+    width: 1545,
+    height: 900,
+    resizable: true,
+    autoHideMenuBar: true,
+    frame: false,
+    titleBarStyle: 'hidden',
+    backgroundColor: '#2a2a2a',
+    webPreferences: {
+      preload: path.join(__dirname, 'preload.mjs'),
+      contextIsolation: true,
+      sandbox: false
+    },
+  });
+  
+  appData.gameWindow = newWindow;
+
+  if (VITE_DEV_SERVER_URL) {
+    newWindow.loadURL(VITE_DEV_SERVER_URL + "window/game.html").catch(log.warn)
+  } else {
+    // win.loadFile('dist/index.html')
+    newWindow.loadFile(path.join(RENDERER_DIST, 'window/game.html')).catch(log.warn)
+  }
+
+  newWindow.on("ready-to-show", () => {
+    // Try and force focus on the newWindow
+    newWindow?.show();
+    if (!newWindow?.isFocused()) {
+      newWindow?.focus();
+    }
+
+    if (appData.options.openDebugTools) {
+      log.log("Opening dev tools")
+      newWindow?.webContents.openDevTools();
+    }
+  });
+
+  newWindow.on('closed', () => {
+    appData.gameWindow = null;
+  });
+
 }
 
 export async function reloadMainWindow() {

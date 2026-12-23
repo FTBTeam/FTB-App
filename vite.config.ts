@@ -55,9 +55,10 @@ export default defineConfig(({ mode }) => {
       outDir: isOverwolf ? './overwolf/dist/desktop' : './dist',
       rollupOptions: {
         input: {
-          index: path.join(__dirname, isOverwolf ? 'index-overwolf.html' : 'index.html'),
+          index: path.join(__dirname, isOverwolf ? 'window/index-overwolf.html' : 'window/index.html'),
+          game: path.join(__dirname, isOverwolf ? 'window/game-overwolf.html' : 'window/game.html'),
           ...(!isOverwolf ? {
-            prelaunch: path.join(__dirname, 'prelaunch.html')
+            prelaunch: path.join(__dirname, 'window/prelaunch.html')
           } : {}),
         },
       },

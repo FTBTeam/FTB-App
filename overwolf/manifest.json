@@ -38,7 +38,23 @@
         "is_background_page": true
       },
       "index": {
-        "file": "dist/desktop/index-overwolf.html",
+        "file": "dist/desktop/window/index-overwolf.html",
+        "native_window": true,
+        "resizable": true,
+        "desktop_only": true,
+        "size": {
+          "width": 1545,
+          "height": 900
+        },
+        "min_size": {
+          "width": 1220,
+          "height": 895
+        },
+        "block_top_window_navigation": true,
+        "popup_blocker": true
+      },
+      "game": {
+        "file": "dist/desktop/window/game-overwolf.html",
         "native_window": true,
         "resizable": true,
         "desktop_only": true,

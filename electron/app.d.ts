@@ -19,6 +19,7 @@ export type AppData = {
   subprocess: ChildProcess | null;
   mainWindow: BrowserWindow | null;
   prelaunchWindow: BrowserWindow | null;
+  gameWindow: BrowserWindow | null;
 
   options: {
     startInFullscreen: boolean;
