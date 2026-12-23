@@ -2,7 +2,7 @@ import path from 'node:path'
 import os from 'node:os';
 import { fileURLToPath } from 'node:url'
 
-import {app, BrowserWindow, ipcMain, shell} from 'electron';
+import {app, BrowserWindow, ipcMain, screen, shell} from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log/main';
 
@@ -210,8 +210,26 @@ ipcMain.on("prelaunch/im-ready", async () => {
     .catch(e => log.error("Failed to check for updates", e));
 });
 
+const dimensions = {
+  minHeight: 900,
+  height: 915,
+  smallestHeight: 500
+}
+
+// Shrinks our preferred heights to fit the screen, but never below smallestHeight
+function windowHeights() {
+  const screenHeight = screen.getPrimaryDisplay().workArea.height;
+  const fitToScreen = (height: number) => Math.max(dimensions.smallestHeight, Math.min(height, screenHeight));
+
+  return {
+    minHeight: fitToScreen(dimensions.minHeight),
+    height: fitToScreen(dimensions.height),
+  };
+}
+
 async function createWindow() {
   log.log("Creating main window")
+  const { minHeight, height } = windowHeights();
   const newWindow = new BrowserWindow({
     title: 'FTB App',
     // icon: path.join(process.env.VITE_PUBLIC, 'favicon.ico'),
@@ -223,9 +241,9 @@ async function createWindow() {
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
     minWidth: 1220,
-    minHeight: 895,
+    minHeight,
     width: 1545,
-    height: 900,
+    height,
     frame: false,
     backgroundColor: '#2a2a2a',
     ...(appData.options.startInFullscreen ? {

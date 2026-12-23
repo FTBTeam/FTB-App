@@ -1,163 +1,130 @@
 <script lang="ts" setup>
-import appPlatform from '@platform';
 import {createLogger} from '@/core/logger';
-import {onMounted, useTemplateRef, ref, computed, nextTick} from 'vue';
-import { useAttachDomEvent } from '@/composables';
-import { useAds } from '@/composables/useAds.ts';
-import OwAdViewWrapper from '@/components/layout/OwAdViewWrapper.vue';
+import {useTemplateRef, ref, computed, onBeforeUnmount, watch} from 'vue';
+import { adContainerWidth, useAds } from '@/composables/useAds.ts';
+import AdSlot from '@/components/layout/AdSlot.vue';
+import { debounce } from '@/utils';
+
+type Slot = {
+  containerId: string;
+  width: number;
+  height: number;
+  extraSizes?: { width: number; height: number }[];
+};
+
+type Layout = {
+  name: string;
+  slots: Slot[];
+  gatedByRollout?: boolean;
+};
+
+const slotGap = 16;
+const highImpactMinHeight = 670;
+const resizeSettleMs = 500;
+
+const adSlots = {
+  tower: { containerId: "ftbapp_400x600_main", width: 400, height: 600, extraSizes: [{ width: 400, height: 300 }] },
+  studio: { containerId: "ftbapp_400x300_main", width: 400, height: 300 },
+  soloBanner: { containerId: "ftbapp_400x60_solo", width: 400, height: 60 },
+  mpu: { containerId: "ftbapp_300x250_side", width: 300, height: 250 },
+  dynamicBanner: { containerId: "ftbapp_400x60_dyn", width: 400, height: 60 },
+  dynamicStudio: { containerId: "ftbapp_400x300_dyn", width: 400, height: 300 },
+} satisfies Record<string, Slot>;
+
+// Both lists are tallest first, we use the first one that fits
+const orderedMainSlots: Slot[] = [adSlots.tower, adSlots.studio];
+
+// Extra ads for the space above the tower
+const orderedLayouts: Layout[] = [
+  { name: "combo-classic-studio", slots: [adSlots.dynamicStudio, adSlots.mpu], gatedByRollout: true },
+  { name: "combo-classic-banner", slots: [adSlots.dynamicBanner, adSlots.mpu], gatedByRollout: true },
+  { name: "combo-classic", slots: [adSlots.mpu] },
+  { name: "tower-plus", slots: [adSlots.soloBanner] },
+];
 
 const logger = createLogger("AdAside.vue");
-const adsHook = useAds();
+const ads = useAds();
 
-const ads = ref<Record<string, any>>({});
-const disableSmallerAd = ref(false);
+const asideRef = useTemplateRef<HTMLDivElement>("aside");
+const height = ref(0); // 0 while the column isn't showing
 const highImpactAdLoaded = ref(false);
 
-const adOneRef = useTemplateRef('adRef');
-const adTwoRef = useTemplateRef('adRefSecond');
+const mainSlot = computed(() => orderedMainSlots.find((slot) => height.value >= slot.height));
+const highImpactEligible = computed(() => height.value >= highImpactMinHeight);
+const mainAdKey = computed(() => `${mainSlot.value?.containerId}-${highImpactEligible.value}`);
 
-const isElectron = appPlatform.isElectron;
-const isSmallDisplay = computed(() => (window as any)?.ftbFlags?.smallMonitor);
+const topLayout = computed(() => {
+  const space = height.value - adSlots.tower.height;
+  return orderedLayouts.find((layout) =>
+    (!layout.gatedByRollout || ads.dynamicSlotEnabled.value) && space >= heightNeededFor(layout)
+  );
+});
 
-useAttachDomEvent<UIEvent>('resize', onResize);
+const topSlots = computed(() => highImpactAdLoaded.value ? [] : topLayout.value?.slots ?? []);
 
-onMounted(() => {
-  logger.info('Loaded ad sidebar widget');
-  onResize()
-  
-  if (isElectron) {
-    return;
-  }
-
-  setTimeout(() => {
-    loadAds("ad-1", adOneRef.value, {size: [{ width: 400, height: 600 }, { width: 400, height: 300 }], enableHighImpact: true});
-    if (!(window as any)?.ftbFlags?.smallMonitor) {
-      loadAds("ad-2", adTwoRef.value, {
-        size: {
-          width: 300,
-          height: 250
-        }
-      });
-    }
-  }, 1500);
-})
-
-function onResize() {
-  if (window.outerHeight < 890 && !disableSmallerAd.value) {
-    disableSmallerAd.value = true;
-  }
-
-  if (window.outerHeight > 890 && disableSmallerAd.value) {
-    disableSmallerAd.value = false;
-  }
+function heightNeededFor(layout: Layout) {
+  return layout.slots.reduce((total, slot) => total + slot.height + slotGap, 0);
 }
 
-async function loadAds(id: string, elm: any, options?: any) {
-  logger.info(`[AD: ${id}] Loading advert system for ${id}`);
-
-  if (typeof OwAd === 'undefined' || !OwAd) {
-    logger.info(`[AD: ${id}] No advert object available`);
-    return;
-  }
-
-  logger.info(`[AD: ${id}] Created advert object`);
-
-  if (ads.value[id]) {
-    ads.value[id].shutdown();
-  }
-
-  ads.value[id] = new OwAd(elm, options);
-
-  const win = window as any;
-  if (!win.ads) {
-    win.ads = {};
-  }
-
-  win.ads[id] = ads.value[id];
-  ads.value[id].addEventListener('error', (error: any) => {
-    logger.info(`[AD: ${id}] Failed to load ad`, error);
-  });
-  ads.value[id].addEventListener('player_loaded', () => {
-    logger.info(`[AD: ${id}] Player loaded`);
-  });
-  ads.value[id].addEventListener('display_ad_loaded', () => {
-    logger.info(`[AD: ${id}] Display ad loaded and ready`);
-  });
-  ads.value[id].addEventListener('play', () => {
-    logger.info(`[AD: ${id}] Ad ready and loaded`);
-  });
-  ads.value[id].addEventListener('complete', () => {
-    logger.info(`[AD: ${id}] Video ad finished playing`);
-  });
-  
-  if (options?.enableHighImpact) {
-    ads.value[id].addEventListener('high-impact-ad-loaded', () => {
-      logger.info(`[AD: ${id}] High impact ad loaded`);
-      highImpactAdStateChanged('loaded');
-    });
-    
-    ads.value[id].addEventListener('high-impact-ad-removed', () => {
-      logger.info(`[AD: ${id}] High impact ad removed`);
-      highImpactAdStateChanged('removed');
-    });
-  }
+function measure() {
+  height.value = asideRef.value?.clientHeight ?? 0;
 }
 
-function highImpactAdStateChanged(state: 'loaded' | 'removed') {
-  highImpactAdLoaded.value = state === 'loaded';
-  if (state === 'loaded') {
-    if (ads.value["ad-2"]) {
-      logger.info('High impact ad loaded, shutting down smaller ad');
-      ads.value["ad-2"].shutdown();
-    }
-  } else {
-    logger.info('High impact ad removed, reloading smaller ad');
-    nextTick(() => {
-      if (isSmallDisplay.value) {
-        return;
-      }
-      
-      // Reload the ad when high impact ad is removed
-      loadAds("ad-2", adTwoRef.value, {
-        size: {
-          width: 300,
-          height: 250
-        }
-      });
-    })
-  }
+// Changing slots reloads their ads, so wait for a resize to settle
+const debouncedMeasure = debounce(measure, resizeSettleMs);
+const observer = new ResizeObserver(debouncedMeasure.run);
+
+function stopMeasuring() {
+  observer.disconnect();
+  debouncedMeasure.stop();
 }
+
+watch(asideRef, (aside) => {
+  stopMeasuring();
+  measure();
+  if (aside) {
+    observer.observe(aside);
+  }
+}, { flush: 'post' });
+
+onBeforeUnmount(stopMeasuring);
+
+// A new key means a new main ad, so any high impact ad went with the old one
+watch(mainAdKey, () => highImpactAdLoaded.value = false);
+
+watch(topLayout, (layout) => {
+  logger.info(`Ad column layout is now '${layout?.name ?? "none"}' at ${height.value}px tall`);
+});
+
+watch(ads.adsWanted, (wanted) => {
+  if (wanted) {
+    ads.loadDynamicSlotRollout();
+  }
+}, { immediate: true });
 </script>
 
 <template>
-  <div class="ad-aside" :class="{ 'electron': isElectron }" v-if="adsHook.adsEnabled.value">
-    <div class="ad-container ads overwolf" v-if="!isElectron" key="adside-ad-type-ow">
-      <div class="ad-holder small" v-if="!isSmallDisplay && !disableSmallerAd && !highImpactAdLoaded">
-        <div
-          id="ow-ad-second"
-          ref="adRefSecond"
-          style="width: 300px; height: 250px;"
-        />
-      </div>
+  <div class="ad-aside" ref="aside" v-if="ads.adsEnabled.value">
+    <div class="ad-container">
+      <AdSlot
+        v-for="slot in topSlots"
+        :key="slot.containerId"
+        :container-id="slot.containerId"
+        :width="slot.width"
+        :height="slot.height"
+      />
 
-      <div class="ad-holder" :style="{
-        flex: highImpactAdLoaded ? '1' : undefined,
-      }">
-        <div
-          id="ow-ad"
-          ref="adRef"
-          :style="{
-            width: highImpactAdLoaded ? '440px' : '400px',
-            height: highImpactAdLoaded ? '100%' : '600px',
-            minHeight: highImpactAdLoaded ? '670px' : '600px'
-          }"
-        />
-      </div>
-    </div>
-
-    <div class="ad-container ads" v-else key="adside-ad-type">
-      <OwAdViewWrapper width="300px" height="250px" v-if="!disableSmallerAd && !highImpactAdLoaded" />
-      <OwAdViewWrapper :width="highImpactAdLoaded ? '440px' : '400px'" :height="highImpactAdLoaded ? undefined : '600px'" enableHighImpact @highImpactAdStateChanged="highImpactAdStateChanged" />
+      <AdSlot
+        v-if="mainSlot"
+        :key="mainAdKey"
+        :container-id="mainSlot.containerId"
+        :width="mainSlot.width"
+        :height="mainSlot.height"
+        :extra-sizes="mainSlot.extraSizes"
+        :expanded="highImpactAdLoaded"
+        :enable-high-impact="highImpactEligible"
+        @high-impact-change="(loaded) => highImpactAdLoaded = loaded"
+      />
     </div>
   </div>
 </template>
@@ -166,42 +133,22 @@ function highImpactAdStateChanged(state: 'loaded' | 'removed') {
 .ad-aside {
   position: relative;
   background-color: black;
-  min-width: 440px;
+  flex-shrink: 0;
+  width: v-bind('adContainerWidth + "px"');
   height: 100%;
+  overflow: hidden; // The ads can be too tall for a moment while the window shrinks
 
-  border-left: 2px solid rgba(black, 0.1);
+  box-shadow: inset 2px 0 rgba(black, 0.1);
 
   .ad-container {
+    position: relative;
+    z-index: 1;
     height: 100%;
     display: flex;
     align-items: center;
     flex-direction: column;
     justify-content: flex-end;
-    gap: 1rem;
-  } 
-  
-  .ad-container.overwolf {
-    position: relative;
-
-    .ad-holder {
-      position: relative;
-    }
-  }
-  
-  .ads {
-    display: flex;
-    align-items: center;
-    flex-direction: column;
-    position: relative;
-    z-index: 1;
-
-    .ad-holder {
-      position: relative;
-
-      &.small {
-        margin-bottom: .5rem;
-      }
-    }
+    gap: v-bind('slotGap + "px"');
   }
 }
 </style>

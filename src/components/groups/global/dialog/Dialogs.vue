@@ -24,7 +24,7 @@ function closeTopDialog() {
 
 <template>
   <transition name="transition-fade" :duration="250">
-    <div class="dialog-container" :class="{ads: ads.adsEnabled.value}" v-if="dialogStore.dialogs.length" @click.self="closeTopDialog">
+    <div class="dialog-container" :style="{ width: ads.contentWidth.value }" v-if="dialogStore.dialogs.length" @click.self="closeTopDialog">
       <transition-group class="stacker" tag="div" name="transition-fade" :duration="250">
         <Dialog
           v-for="(dialog, index) in dialogStore.dialogs"
@@ -47,14 +47,9 @@ function closeTopDialog() {
   backdrop-filter: blur(3px);
   top: 3rem;
   left: 0;
-  width: 100%;
   height: calc(100% - 3rem);
   overflow: hidden;
   background: rgba(black, 0.75);
-
-  &.ads {
-    width: calc(100% - 400px);
-  }
   
   .stacker {
     position: relative;

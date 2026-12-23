@@ -74,3 +74,17 @@ export const sanitizeHtml = (html: string) => {
 export const parseMarkdown = (input: string) => {
   return sanitizeHtml(marked.parse(input, { async: false }));
 }
+
+/**
+ * Creates a non-cryptographic hash (https://en.wikipedia.org/wiki/Fowler%E2%80%93Noll%E2%80%93Vo_hash_function)
+ * @param input the value to hash
+ * @return the hashed value
+ */
+export function fnv1a(input: string) {
+  let hash = 0x811c9dc5;
+  for (let i = 0; i < input.length; i++) {
+    hash ^= input.charCodeAt(i);
+    hash = Math.imul(hash, 0x01000193);
+  }
+  return hash >>> 0;
+}

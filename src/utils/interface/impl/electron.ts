@@ -227,13 +227,12 @@ const Electron: ElectronOverwolfInterface = {
       }
     },
     cpm: {
-      async required() {
-        // Required for OW Ads 
-        return await window.ipcRenderer.invoke("ow/cpm/is-required");
-      },
       async openWindow(arg = "purposes") {
         // Required for OW Ads
         await window.ipcRenderer.invoke("ow/cpm/open-window", arg);
+      },
+      async ensureFirstLayer() {
+        await window.ipcRenderer.invoke("ow/cpm/ensure-first-layer");
       },
     },
     async getProtocolUrl(): Promise<string | null> {

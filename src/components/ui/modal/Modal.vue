@@ -68,7 +68,7 @@ export type ModalSizes = 'small' | 'medium' | 'large';
 
 <template>
   <Transition name="fade-and-grow">
-    <div v-if="open" class="modal-container" :class="{ads: ads.adsEnabled.value}" @mousedown.self="() => close(true)">      
+    <div v-if="open" class="modal-container" :style="{ width: ads.contentWidth.value }" @mousedown.self="() => close(true)">      
       <div class="modal-contents relative" :class="`${size}`">
         <div class="modal-header" :class="{'no-subtitle': !subTitle, 'no-title': noTitle}">
           <div class="modal-heading" v-if="!noTitle">
@@ -98,7 +98,6 @@ export type ModalSizes = 'small' | 'medium' | 'large';
   position: fixed;
   z-index: 49999; // just under of the title bar
   background: rgba(black, 0.85);
-  width: 100vw;
   height: 100vh;
   top: 0;
   left: 0;
@@ -106,10 +105,6 @@ export type ModalSizes = 'small' | 'medium' | 'large';
   place-items: center;
   backdrop-filter: blur(5px);
   overflow: hidden;
-  
-  &.ads {
-    width: calc(100vw - 400px);
-  }
 }
 
 .fade-and-grow-enter-active,

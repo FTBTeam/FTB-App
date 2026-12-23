@@ -304,11 +304,11 @@ const Overwolf: ElectronOverwolfInterface = {
       }
     },
     cpm: {
-      async required() {
-        return false;
-      },
       async openWindow() {
         // IGNORED
+      },
+      async ensureFirstLayer() {
+        // IGNORED, Overwolf handles consent itself
       },
     },
     async getProtocolUrl(): Promise<string | null> {
@@ -351,14 +351,15 @@ const Overwolf: ElectronOverwolfInterface = {
   
         owLogger.info("Index window", indexWindow)
         
-        if (height < 880) {
-          owLogger.info("Setting min size for index window")
-          overwolf.windows.setMinSize("index", indexWindow.min_size.width, 700, (e: any) => owLogger.debug("Set min size error", e));
-          if (!(window as any).ftbFlags) {
-            (window as any).ftbFlags = {};
-          }
-  
-          (window as any).ftbFlags.smallMonitor = true;
+        const taskbarAllowance = 60;
+        const smallestMinHeight = 500;
+        const usableHeight = Math.floor(height - taskbarAllowance);
+        const defaultMinHeight = indexWindow.min_size.height;
+
+        if (usableHeight < defaultMinHeight) {
+          const minHeight = Math.max(smallestMinHeight, usableHeight);
+          owLogger.info(`Smallest monitor leaves ${usableHeight}px, lowering the minimum window height to ${minHeight}px`)
+          overwolf.windows.setMinSize("index", indexWindow.min_size.width, minHeight, (e: any) => owLogger.debug("Set min size error", e));
         }
       })
     
