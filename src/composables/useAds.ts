@@ -17,8 +17,7 @@ const dynamicSlotRollout = ref(false);
 const adsWanted = computed(() => !useAccountsStore().isPremiumMember && useDevStore().ads.enabled);
 
 async function ensureAdConsent() {
-  // No ads means there's nothing to ask about
-  if (adConsentChecked.value || !adsWanted.value) {
+  if (adConsentChecked.value) {
     return;
   }
 

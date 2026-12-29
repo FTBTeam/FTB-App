@@ -38,13 +38,13 @@ const requiredDataLoading = ref(false)
 const globalStore = useGlobalStore();
 
 // Keep the ads out of the way of onboarding
-const { adsHidden, adsWanted, ensureAdConsent } = useAds();
+const { adsHidden, ensureAdConsent } = useAds();
 watch(() => globalStore.onboardingVisible, (show) => adsHidden.value = show);
 
 const startupComplete = ref(false);
 
-// Also runs if someone stops being premium while the app is open
-watch(() => startupComplete.value && !globalStore.onboardingVisible && adsWanted.value, (ready) => {
+// Overwolf wants everyone asked, even premium members who won't see ads
+watch(() => startupComplete.value && !globalStore.onboardingVisible, (ready) => {
   if (ready) {
     ensureAdConsent();
   }
