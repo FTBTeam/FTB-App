@@ -17,6 +17,7 @@ import appPlatform from "@platform";
 import {useGlobalStore} from "@/store/globalStore.ts";
 import {createLogger} from "@/core/logger.ts";
 import {alertController} from "@/core/controllers/alertController.ts";
+import {useAds} from "@/composables/useAds.ts";
 
 // These are slightly lower quality, static versions of the original artwork.
 const backgrounds = [
@@ -43,6 +44,7 @@ const globalStore = useGlobalStore();
 const accountStore = useAccountsStore();
 const modpackStore = useModpackStore();
 const appStore = useAppStore();
+const {ensureAdConsent} = useAds();
 
 const selectedPacks = ref<number[]>([]);
 const finishing = ref(false);
@@ -74,7 +76,8 @@ const stepIndex = computed(() => currentIndex.value - 1);
 const direction = ref<'forward' | 'back'>('forward');
 
 const settingsBusy = ref(false);
-const footerLocked = computed(() => finishing.value || settingsBusy.value);
+const askingConsent = ref(false);
+const footerLocked = computed(() => finishing.value || settingsBusy.value || askingConsent.value);
 
 function isStepDone() {
   if (stage.value === 'sign-in') {
@@ -94,9 +97,20 @@ function back() {
   stage.value = stages[currentIndex.value - 1]
 }
 
-function skip() {
+// Does nothing if they've already answered. If it fails we carry on, as the app asks again after onboarding
+async function askForConsent() {
+  askingConsent.value = true;
+  await ensureAdConsent();
+  askingConsent.value = false;
+}
+
+async function skip() {
   if (stage.value === stages[stages.length - 1]) {
     return;
+  }
+
+  if (stage.value === 'privacy') {
+    await askForConsent();
   }
 
   direction.value = 'forward';
@@ -164,7 +178,8 @@ async function skipOnboarding() {
   close();
 }
 
-function acceptPrivacy() {
+async function acceptPrivacy() {
+  await askForConsent();
   showPrivacyModal.value = false;
   close();
 }
@@ -223,12 +238,12 @@ async function close() {
           </div>
           <UiButton v-if="isLast" :icon="faCheck" type="primary" :working="finishing" @click="finish()">{{ finishLabel }}</UiButton>
           <UiButton v-else-if="!isStepDone()" :disabled="footerLocked" @click="skip()">Skip for now</UiButton>
-          <UiButton v-else :icon="faArrowRight" type="primary" :disabled="footerLocked" @click="skip()">Next</UiButton>
+          <UiButton v-else :icon="faArrowRight" type="primary" :working="askingConsent" :disabled="footerLocked" @click="skip()">Next</UiButton>
         </div>
       </Transition>
     </div>
 
-    <OnboardingPrivacyModal :open="showPrivacyModal" @accepted="acceptPrivacy()" @closed="showPrivacyModal = false" />
+    <OnboardingPrivacyModal :open="showPrivacyModal" :working="askingConsent" @accepted="acceptPrivacy()" @closed="showPrivacyModal = false" />
   </div>
 </template>
 
