@@ -291,8 +291,35 @@ function senderWindow(event: Electron.IpcMainInvokeEvent) {
   return BrowserWindow.fromWebContents(event.sender) ?? undefined;
 }
 
+/**
+ * Shows the "We value your privacy" screen if the user hasn't answered it yet. Resolves to true if it was shown
+ */
+async function showFirstLayerIfNeeded(parent?: BrowserWindow) {
+  if (!(await app.overwolf.shouldShowCMPFirstLayer())) {
+    return false;
+  }
+
+  log.info("User has not answered the CMP yet, showing the first layer");
+  await app.overwolf.openCMPFirstLayerWindow({
+    ...cmpTheme,
+    parent,
+    appName: "FTB App",
+  });
+  log.info("CMP first layer completed");
+  return true;
+}
+
 ipcMain.handle("ow/cpm/open-window", async (event, tab?: CmpTab) => {
   const parent = senderWindow(event);
+  try {
+    // The first layer explains what's being asked and has its own button to manage consent
+    if (await showFirstLayerIfNeeded(parent)) {
+      return;
+    }
+  } catch (e) {
+    log.error("Failed to show the CMP first layer, opening the CMP window instead", e);
+  }
+
   try {
     await app.overwolf.openAdPrivacySettingsWindow({
       ...cmpTheme,
@@ -306,17 +333,7 @@ ipcMain.handle("ow/cpm/open-window", async (event, tab?: CmpTab) => {
 });
 
 ipcMain.handle("ow/cpm/ensure-first-layer", async (event) => {
-  if (!(await app.overwolf.shouldShowCMPFirstLayer())) {
-    return;
-  }
-
-  log.info("User has not answered the CMP yet, showing the first layer");
-  await app.overwolf.openCMPFirstLayerWindow({
-    ...cmpTheme,
-    parent: senderWindow(event),
-    appName: "FTB App",
-  });
-  log.info("CMP first layer completed");
+  await showFirstLayerIfNeeded(senderWindow(event));
 });
 
 ipcMain.handle("getScreenSize", async () => {

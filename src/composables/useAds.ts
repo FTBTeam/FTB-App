@@ -31,10 +31,12 @@ async function ensureAdConsent() {
 }
 
 async function manageAdConsent() {
-  await appPlatform.app.cpm.openWindow('purposes');
+  // Added first, as opening can take until the user has answered
   if (!adConsentChecked.value) {
     window.addEventListener("focus", ensureAdConsent, { once: true });
   }
+
+  await appPlatform.app.cpm.openWindow('purposes');
 }
 
 async function loadDynamicSlotRollout() {
