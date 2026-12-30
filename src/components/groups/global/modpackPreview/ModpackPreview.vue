@@ -67,7 +67,7 @@
 
 <template>
   <transition name="transition-fade">
-    <div v-if="globalStore.modpackPreview" class="px-18 pt-20 pb-10 absolute top-0 left-0 h-full bg-black/60 backdrop-blur z-50" :style="`width: ${ads.adsEnabled.value ? 'calc(100% - 440px)' : '100%'};`" @click.self="globalStore.closeModpackPreview()">
+    <div v-if="globalStore.modpackPreview" class="px-18 pt-20 pb-10 absolute top-0 left-0 h-full bg-black/60 backdrop-blur z-50" :style="{ width: ads.contentWidth.value }" @click.self="globalStore.closeModpackPreview()">
       <div class="h-full max-w-[1000px] mx-auto bg-[#2A2A2A] rounded-xl">
         <Loader v-if="loading" />
         <div class="flex flex-col h-full" v-else-if="modpack">

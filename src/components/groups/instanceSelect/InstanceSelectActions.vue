@@ -2,7 +2,7 @@
 import {faArrowRight, faCheckDouble, faCopy, faSquareMinus, faTimes, faTrash} from "@fortawesome/free-solid-svg-icons";
 import {FontAwesomeIcon} from "@fortawesome/vue-fontawesome";
 import UiButton from "../../ui/UiButton.vue";
-import {useAds} from "@/composables/useAds.ts";
+import {adContainerWidth, useAds} from "@/composables/useAds.ts";
 import {SugaredInstanceJson} from "@/core/types/javaApi";
 import MultiDuplicateModal from "@/components/groups/instanceSelect/MultiDuplicateModal.vue";
 import MultiMoveModal from "@/components/groups/instanceSelect/MultiMoveModal.vue";
@@ -56,7 +56,7 @@ async function deleteInstances() {
 }
 
 const containerWidth = computed(() => {
-  const subtractWidth = 70 + (ads.adsEnabled.value ? 400 : 0);
+  const subtractWidth = 70 + (ads.adsEnabled.value ? adContainerWidth : 0);
   return `calc(100% - ${subtractWidth}px)`;
 });
 

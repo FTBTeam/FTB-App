@@ -1,4 +1,5 @@
 /// <reference types="vite-plugin-electron/electron-env" />
+/// <reference types="@overwolf/ow-electron/mix" />
 
 declare namespace NodeJS {
   interface ProcessEnv {

@@ -9,10 +9,20 @@ import { toggleBeforeAndAfter } from '@/utils/helpers/asyncHelpers.ts';
 import { Message } from '@/components/ui';
 import { faWarning } from '@fortawesome/free-solid-svg-icons';
 import ReleaseChannelSelector from "@/components/groups/modpack/components/ReleaseChannelSelector.vue";
+import { constants } from '@/core/constants.ts';
+import {RolloutOverridesKeys, useDevStore} from "@/store/devStore.ts";
+
+const dynamicSlotOptions: { value: RolloutOverridesKeys; label: string }[] = [
+  { value: 'flag', label: 'Follow flag' },
+  { value: 'on', label: 'Force on' },
+  { value: 'off', label: 'Force off' },
+];
 
 type ReleaseChannel = 'release' | 'beta' | 'alpha';
 
 const appSettingsStore = useAppSettings();
+const devStore = useDevStore();
+
 const loading = ref(false);
 
 const appChannel = ref<ReleaseChannel>("release");
@@ -141,6 +151,32 @@ function transformToElectronChannel(channel: ReleaseChannel) {
         v-model="verboseMode"
         @input="enableVerbose"
       />
+    </div>
+
+    <div class="mb-4 border-b border-white/10 pb-6" v-if="constants.isDevelopment">
+      <p class="block text-white-700 text-lg font-bold mt-6 mb-2">Developer</p>
+      <p class="text-muted text-sm mb-4">Only shown in development builds</p>
+
+      <div class="flex items-center">
+        <div class="block flex-1 mr-2">
+          <b>Large window ad slot</b>
+          <small class="block text-xs text-muted mr-6 mt-2">
+            Overrides the <code>adsDynamicSlot</code> rollout flag for the extra ad shown above the 300x250 on tall windows.
+          </small>
+        </div>
+
+        <div class="flex gap-2">
+          <button
+            v-for="option in dynamicSlotOptions"
+            :key="option.value"
+            class="px-3 py-1 rounded text-sm border border-white/20"
+            :class="devStore.ads.dynamicSlot === option.value ? 'bg-white/20 font-bold' : 'bg-black/20'"
+            @click="devStore.ads.dynamicSlot = option.value"
+          >
+            {{ option.label }}
+          </button>
+        </div>
+      </div>
     </div>
 
     <p class="block text-white-700 text-lg font-bold mt-6 mb-2">Workarounds</p>

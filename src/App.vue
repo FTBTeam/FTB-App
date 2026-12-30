@@ -38,8 +38,17 @@ const requiredDataLoading = ref(false)
 const globalStore = useGlobalStore();
 
 // Keep the ads out of the way of onboarding
-const { adsHidden } = useAds();
+const { adsHidden, ensureAdConsent } = useAds();
 watch(() => globalStore.onboardingVisible, (show) => adsHidden.value = show);
+
+const startupComplete = ref(false);
+
+// Overwolf wants everyone asked, even premium members who won't see ads
+watch(() => startupComplete.value && !globalStore.onboardingVisible, (ready) => {
+  if (ready) {
+    ensureAdConsent();
+  }
+});
 
 onMounted(() => {
   logger.info("App started on ", constants.platform)
@@ -122,7 +131,10 @@ watch(() => wsStore.ready, (value) => {
     requiredDataLoading.value = true;
     initAppLoad()
       .then(() => checkForFirstRun().catch((e) => logger.error(e)))
-      .finally(() => requiredDataLoading.value = false)
+      .finally(() => {
+        requiredDataLoading.value = false;
+        startupComplete.value = true;
+      })
   }
 })
 
@@ -238,10 +250,6 @@ const showSidebar = computed(() => !router.currentRoute.value.path.startsWith('/
 .app-container {
   height: calc(100% - 2.5rem);
   position: relative;
-
-  .system-frame & {
-    height: 100%;
-  }
 
   &.centered {
     display: flex;

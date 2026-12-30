@@ -40,7 +40,7 @@ function onEsc(event: any) {
 
 <template>
   <transition name="slide-in-out" :duration="250">
-    <div v-if="open" class="closable-panel" :class="{'is-mac': isMac, ads: ads.adsEnabled.value }" @click.self="emit('close')" >
+    <div v-if="open" class="closable-panel" :class="{'is-mac': isMac }" :style="{ width: ads.contentWidth.value }" @click.self="emit('close')" >
       <div class="panel-container">
         <div class="heading">
           <div class="main">
@@ -73,18 +73,9 @@ function onEsc(event: any) {
   z-index: 10000;
   background-color: rgba(black, .6);
   backdrop-filter: blur(5px);
-  width: 100vw;
-  
-  &.ads {
-    width: calc(100% - 400px);
-  }
 
   &.is-mac {
     top: 1.8rem;
-  }
-
-  .system-frame & {
-    top: 0;
   }
 
   .panel-container {

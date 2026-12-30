@@ -9,7 +9,7 @@ on:
       - dev
 
 concurrency:
-  group: 'release-${{ github.ref }}' # Use the current ref as a group name to avoid the same workflow running multiple times in parallel
+  group: "release-${{ github.ref }}" # Use the current ref as a group name to avoid the same workflow running multiple times in parallel
   cancel-in-progress: true
 
 jobs:
@@ -31,7 +31,7 @@ jobs:
         with:
           name: packageJson
           path: package.json
-          
+
   build-jar:
     if: "!contains(github.event.head_commit.message, '[-ci-skip]')"
     name: Build Jar
@@ -66,7 +66,7 @@ jobs:
       - name: Set up JDK 25
         uses: actions/setup-java@v5
         with:
-          distribution: 'temurin'
+          distribution: "temurin"
           java-version: 25
       - name: Override packageJson
         uses: actions/download-artifact@v8
@@ -87,14 +87,13 @@ jobs:
           path: |
             subprocess/build/libs/
 
-
   # Publish
   build-releases:
-    if: | 
+    if: |
       !contains(github.event.head_commit.message, '[-ci-skip]') && 
       !contains(github.event.head_commit.message, '[-skip electron]')
     name: Prepare releases
-    strategy: 
+    strategy:
       matrix:
         include:
           - os: ubuntu-latest
@@ -107,12 +106,16 @@ jobs:
     needs: build-jar
     steps:
       - name: Exit early if we're skipping
-        if: | 
+        if: |
           contains(github.event.head_commit.message, '[-skip electron]')
         run: exit 0
       # Common setup
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - name: Download jar
         uses: actions/download-artifact@v8
         with:
@@ -202,6 +205,11 @@ jobs:
         run: |
           node ./tooling/release/patchOutputYamls.js
 
+      - name: Patch mac update files with the minimum macOS version
+        if: ${{ matrix.os == 'macos-latest' }}
+        run: |
+          node ./tooling/release/patchMacYamls.js
+
       # Upload time
       - name: Upload Mac artifacts
         if: ${{ matrix.os == 'macos-latest' }}
@@ -252,6 +260,10 @@ jobs:
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:
@@ -289,7 +301,7 @@ jobs:
     runs-on: ubuntu-latest
     needs: build-releases
     strategy:
-      matrix: 
+      matrix:
         os: [ubuntu-latest, windows-latest, macos-latest]
     env:
       AWS_ACCESS_KEY_ID: ${{ secrets.AWS_ACCESS_KEY_ID }}
@@ -322,10 +334,10 @@ jobs:
         shell: bash
         run: |
           ls -la release
-          
+
           b2 authorize-account ${{ secrets.AWS_ACCESS_KEY_ID }} ${{ secrets.AWS_SECRET_ACCESS_KEY }} > /dev/null 2>&1
           b2 sync --replace-newer --no-progress release b2://${{ secrets.PUBLISH_BUCKET }}/app
-    
+
   update-flathub-xml:
     name: Update Flathub XML
     if: |
@@ -357,7 +369,7 @@ jobs:
           git add flathub/dev.ftb.ftb-app.metainfo.xml
           git commit -m "[-ci-skip] Update Flathub XML for version ${{ github.event.release.tag_name }}"
           git push origin main
-    
+
   # Publish to Overwolf
   release-overwolf:
     name: Publish Overwolf
@@ -365,12 +377,16 @@ jobs:
     if: |
       !cancelled() && !contains(github.event.head_commit.message, '[-ci-skip]') && !contains(github.event.head_commit.message, '[-skip release]') && needs.build-overwolf.result == 'success' && startsWith(github.ref, 'refs/tags/v')
     runs-on: ubuntu-latest
-    needs: 
+    needs:
       - build-overwolf
       - release-electron # There is no point in releasing Overwolf if the Electron build failed
     steps:
       - name: Checkout
         uses: actions/checkout@v6
+      - name: Setup Node
+        uses: actions/setup-node@v6
+        with:
+          node-version: 24
       - name: Download artifact
         uses: actions/download-artifact@v8
         with:

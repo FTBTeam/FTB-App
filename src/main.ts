@@ -18,6 +18,7 @@ import relativeTime from 'dayjs/plugin/relativeTime';
 import { createLogger } from '@/core/logger';
 import { initStateProcessor } from '@/core/controllers/runningStateProcessor.ts';
 import { constants } from "@/core/constants.ts";
+import {devStoreSubscribe} from "@/store/devStore.ts";
 
 
 // Use the relative time module from dayjs
@@ -41,6 +42,7 @@ app
 
 app.mount('#app')
   .$nextTick(() => {
+    devStoreSubscribe()
     initStateProcessor();
   }).catch(console.error)
 

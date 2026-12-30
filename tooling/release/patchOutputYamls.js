@@ -1,7 +1,7 @@
-import fs from 'fs'
-import {parse, stringify} from 'yaml'
-import path from 'path'
 import crypto from 'crypto'
+import fs from 'fs'
+import path from 'path'
+import { parse, stringify } from 'yaml'
 
 const filesInReleaseDir = fs.readdirSync(path.join(process.cwd(), 'release'))
 const yamlFiles = filesInReleaseDir
@@ -33,7 +33,7 @@ for (const file of yamlFiles) {
     throw new Error(`Tar.gz file not found at ${tarGzPath}`);
   }
 
-  const tarGzContents = fs.readFileSync(tarGzPath, 'utf8')
+  const tarGzContents = fs.readFileSync(tarGzPath)
   const tazGzSize = fs.statSync(tarGzPath).size;
   const tazGzSha512 = crypto.createHash('sha512').update(tarGzContents).digest('base64');
   

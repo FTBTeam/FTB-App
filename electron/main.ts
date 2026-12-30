@@ -2,7 +2,7 @@ import path from 'node:path'
 import os from 'node:os';
 import { fileURLToPath } from 'node:url'
 
-import {app, BrowserWindow, ipcMain, shell, screen} from 'electron';
+import {app, BrowserWindow, ipcMain, screen, shell} from 'electron';
 import { autoUpdater } from 'electron-updater';
 import log from 'electron-log/main';
 
@@ -210,6 +210,23 @@ ipcMain.on("prelaunch/im-ready", async () => {
     .catch(e => log.error("Failed to check for updates", e));
 });
 
+const dimensions = {
+  minHeight: 900,
+  height: 915,
+  smallestHeight: 500
+}
+
+// Shrinks our preferred heights to fit the screen, but never below smallestHeight
+function windowHeights() {
+  const screenHeight = screen.getPrimaryDisplay().workArea.height;
+  const fitToScreen = (height: number) => Math.max(dimensions.smallestHeight, Math.min(height, screenHeight));
+
+  return {
+    minHeight: fitToScreen(dimensions.minHeight),
+    height: fitToScreen(dimensions.height),
+  };
+}
+
 async function createWindow() {
   // We need to compute the window size of the users screen. If the screens height is less than 950, we'll just default to 900x690, if their screen is smaller than 
   // that I give up.
@@ -217,6 +234,7 @@ async function createWindow() {
   const screenSize = primaryDisplay.workAreaSize;
   
   log.log("Creating main window")
+  const { minHeight, height } = windowHeights();
   const newWindow = new BrowserWindow({
     title: 'FTB App',
     // icon: path.join(process.env.VITE_PUBLIC, 'favicon.ico'),
@@ -227,10 +245,10 @@ async function createWindow() {
     },
     autoHideMenuBar: true,
     titleBarStyle: "hidden",
-    minWidth: screenSize.height < 950 ? 900 : 1350,
-    minHeight: screenSize.height < 950 ? 690 : 950,
-    width: screenSize.height < 950 ? 1200 : 1500,
-    height: screenSize.height < 950 ? 690 : 950,
+    minWidth: 1220,
+    minHeight,
+    width: 1545,
+    height,
     frame: false,
     backgroundColor: '#2a2a2a',
     ...(appData.options.startInFullscreen ? {

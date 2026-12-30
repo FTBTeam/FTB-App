@@ -304,11 +304,11 @@ const Overwolf: ElectronOverwolfInterface = {
       }
     },
     cpm: {
-      async required() {
-        return false;
-      },
       async openWindow() {
         // IGNORED
+      },
+      async ensureFirstLayer() {
+        // IGNORED, Overwolf handles consent itself
       },
     },
     async getProtocolUrl(): Promise<string | null> {
@@ -322,6 +322,46 @@ const Overwolf: ElectronOverwolfInterface = {
   setupApp() {
     owLogger.info('Setting up app for overwolf')
     // setup websockets and the actual window
+
+    new Promise(resolve => {
+      overwolf.utils.getMonitorsList(async (result: any) => {
+        // Get the window scaling
+        const scale = window.devicePixelRatio;
+
+        // Work out the smallest monitor and use that as the max height we can work within
+        if (!result.displays) {
+          owLogger.debug("No displays found")
+          return;
+        }
+
+        let maxHeight = Infinity;
+        result.displays.forEach((display: any) => {
+          const windowHeight = Math.floor(display.height / scale);
+          maxHeight = Math.min(maxHeight, windowHeight);
+        });
+
+        owLogger.info("Max height found", maxHeight)
+        
+        resolve(maxHeight)
+      });
+    })
+      .then(async (height: any) => {
+        const manifestData: any = await new Promise(resolve => overwolf.extensions.current.getManifest((manifest: any) => resolve(manifest)));
+        const indexWindow = manifestData.data.windows.index;
+  
+        owLogger.info("Index window", indexWindow)
+        
+        const taskbarAllowance = 60;
+        const smallestMinHeight = 500;
+        const usableHeight = Math.floor(height - taskbarAllowance);
+        const defaultMinHeight = indexWindow.min_size.height;
+
+        if (usableHeight < defaultMinHeight) {
+          const minHeight = Math.max(smallestMinHeight, usableHeight);
+          owLogger.info(`Smallest monitor leaves ${usableHeight}px, lowering the minimum window height to ${minHeight}px`)
+          overwolf.windows.setMinSize("index", indexWindow.min_size.width, minHeight, (e: any) => owLogger.debug("Set min size error", e));
+        }
+      })
     
     //@ts-ignore
     overwolf.extensions.onAppLaunchTriggered.addListener(function (event) {
