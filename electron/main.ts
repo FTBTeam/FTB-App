@@ -228,11 +228,6 @@ function windowHeights() {
 }
 
 async function createWindow() {
-  // We need to compute the window size of the users screen. If the screens height is less than 950, we'll just default to 900x690, if their screen is smaller than 
-  // that I give up.
-  const primaryDisplay = screen.getPrimaryDisplay();
-  const screenSize = primaryDisplay.workAreaSize;
-  
   log.log("Creating main window")
   const { minHeight, height } = windowHeights();
   const newWindow = new BrowserWindow({
