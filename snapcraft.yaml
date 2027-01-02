@@ -1,0 +1,146 @@
+name: ftb-app
+title: FTB Electron App
+base: core24
+adopt-info: ftb-app
+summary: Explore and manage FTB modpacks!
+description: |
+  The FTB App is the desktop launcher for Feed The Beast. It lets you
+  browse, install, update, and launch FTB Minecraft modpacks.
+
+grade: stable
+confinement: strict
+
+plugs:
+  browser-support:
+    allow-sandbox: false
+
+apps:
+  ftb-app:
+    command: bin/ftb-app-launch
+    desktop: meta/gui/ftb-app.desktop
+    extensions:
+      - gnome
+    plugs:
+      - audio-playback
+      - browser-support
+      - home
+      - network
+      - network-bind
+      - removable-media
+
+parts:
+  ftb-app:
+    plugin: nil
+    source: https://github.com/FTBTeam/FTB-App.git
+    source-depth: 1
+
+    build-snaps:
+      - node/24/stable
+
+    build-packages:
+      - build-essential
+      - git
+      - python3
+      - libsecret-1-dev
+      - openjdk-25-jdk-headless
+
+    stage-packages:
+      - libasound2
+      - libatk-bridge2.0-0
+      - libgbm1
+      - libgtk-3-0
+      - libnss3
+      - libsecret-1-0
+      - libxss1
+      - openjdk-25-jre-headless
+      - xdg-utils
+
+    override-build: |
+      set -eux
+
+      # Build the Java subprocess and licenses with npm and Vite as
+      # required by electron-builder.yml before packaging the Electron app.
+      npm ci
+      npm run gen:license
+
+      # Use Ubuntu's OpenJDK 25 rather than downloading an Adoptium JDK.
+      sed -i '/vendor = JvmVendorSpec.ADOPTIUM/d' subprocess/build.gradle
+      (
+        cd subprocess
+        GRADLE_OPTS=-Dorg.gradle.daemon=false ./gradlew clean build -si
+      )
+      npm run build -- --linux dir --publish never
+
+      craftctl set version="$(node -p 'require("./package.json").version')"
+
+      test -x release/linux-unpacked/ftb-app
+
+      install -d "$CRAFT_PART_INSTALL/opt/ftb-app"
+      cp -a release/linux-unpacked/. \
+        "$CRAFT_PART_INSTALL/opt/ftb-app/"
+
+      install -d "$CRAFT_PART_INSTALL/bin"
+      cat > "$CRAFT_PART_INSTALL/bin/ftb-app-launch" <<'EOF'
+      #!/bin/sh
+      set -eu
+
+      # FTB expects a mutable Adoptium installation under .ftba/runtime.
+      # Provide the same layout using the staged distro JRE instead of
+      # downloading and extracting another JRE every time it is validated.
+      runtime="$SNAP_USER_DATA/.ftba/runtime"
+      if [ ! -x "$runtime/bin/java" ]; then
+        java_home=
+        for candidate in "$SNAP"/usr/lib/jvm/java-25-openjdk-*; do
+          if [ -x "$candidate/bin/java" ]; then
+            java_home="$candidate"
+            break
+          fi
+        done
+
+        if [ -z "$java_home" ]; then
+          echo "FTB App: bundled OpenJDK 25 runtime not found" >&2
+          exit 1
+        fi
+
+        mkdir -p "$runtime"
+        for entry in bin conf legal lib release; do
+          if [ -e "$java_home/$entry" ] && [ ! -e "$runtime/$entry" ] && [ ! -L "$runtime/$entry" ]; then
+            ln -s "$java_home/$entry" "$runtime/$entry"
+          fi
+        done
+      fi
+
+      printf '%s' 25 > "$runtime/.java-version"
+
+      # Electron's setuid Chromium sandbox is not normally usable inside a
+      # strictly confined snap, so disable Electron's internal sandbox.
+      exec "$SNAP/opt/ftb-app/ftb-app" --no-sandbox "$@"
+      EOF
+      chmod 755 "$CRAFT_PART_INSTALL/bin/ftb-app-launch"
+
+      install -d "$CRAFT_PART_INSTALL/meta/gui"
+      cat > "$CRAFT_PART_INSTALL/meta/gui/ftb-app.desktop" <<'EOF'
+      [Desktop Entry]
+      Type=Application
+      Name=FTB App
+      Comment=Explore and manage FTB modpacks!
+      Exec=ftb-app %U
+      Icon=${SNAP}/meta/gui/ftb-app.png
+      Terminal=false
+      Categories=Game;
+      StartupWMClass=FTB Electron App
+      EOF
+
+      # Use an Electron-builder icon when one is supplied by the repository.
+      for icon in \
+        resources/icon.png \
+        build/icon.png \
+        build/icons/512x512.png \
+        build/icons/256x256.png
+      do
+        if [ -f "$icon" ]; then
+          install -Dm644 "$icon" \
+            "$CRAFT_PART_INSTALL/meta/gui/ftb-app.png"
+          break
+        fi
+      done
